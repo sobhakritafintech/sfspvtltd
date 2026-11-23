@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "\.(sql|dump|bak)$">
+  Require all denied
+</FilesMatch>

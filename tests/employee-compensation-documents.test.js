@@ -1,0 +1,17 @@
+const fs=require('fs'),assert=require('assert');
+const root=__dirname+'/..';
+const api=fs.readFileSync(root+'/node-api.js','utf8');
+const ui=fs.readFileSync(root+'/portal/portal.js','utf8');
+const migration=fs.readFileSync(root+'/database/migration-employee-compensation-and-hr-documents.sql','utf8');
+assert(api.includes("a==='employee-compensation'"));
+assert(api.includes("a==='save-employee-compensation'"));
+assert(api.includes("route==='/api/employee-hr-documents'"));
+assert(api.includes('employee_hr_documents')&&api.includes('hr.document_shared'));
+assert(ui.includes('Annual CTC')&&ui.includes('Monthly CTC'));
+assert(ui.includes('Form 16')&&ui.includes('Form 12B')&&ui.includes('Hike Letter'));
+assert(ui.includes('Compare payslip'));
+assert(migration.includes('CREATE TABLE IF NOT EXISTS employee_compensation_history'));
+assert(migration.includes('CREATE TABLE IF NOT EXISTS employee_hr_documents'));
+const leave=ui.slice(ui.indexOf('async function renderLeave'),ui.indexOf('async function renderEmployeeDocuments'));
+assert(!leave.includes('Resignation &amp; offboarding'));
+console.log('Employee compensation, HR document library, payslip comparison and My Time separation checks passed.');

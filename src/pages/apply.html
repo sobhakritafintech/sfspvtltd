@@ -1,5 +1,5 @@
-<!--@title: Apply for a Loan | Sobhakrita Fintech Solutions, Chittoor-->
-<!--@desc: Apply online for a personal, business, home, mortgage, car, education or industrial loan with Sobhakrita Fintech Solutions Private Limited, Chittoor. Fees quoted in writing. Response within one working day.-->
+<!--@title: Loan Enquiry | Apply for a Loan Online | Sobhakrita Fintech, Chittoor-->
+<!--@desc: Send a loan enquiry online for a personal, business, home, mortgage, car, education or industrial loan with Sobhakrita Fintech Solutions Private Limited, Chittoor. Two-minute enquiry — an advisor calls within one working day. Fees quoted in writing.-->
 <!--@slug: apply.html-->
 <!--@page: apply-->
 
@@ -11,11 +11,11 @@
         <ol class="breadcrumb">
           <li><a href="index.html">Home</a></li>
           <li class="sep" aria-hidden="true">/</li>
-          <li aria-current="page">Apply for a loan</li>
+          <li aria-current="page">Loan enquiry</li>
         </ol>
       </nav>
-      <span class="eyebrow">Start your application</span>
-      <h1 class="display-xl">One application. The right lender.</h1>
+      <span class="eyebrow">Start with a quick enquiry</span>
+      <h1 class="display-xl">One enquiry. The right lender.</h1>
       <p class="lead">Tell us what you need and a Sobhakrita advisor will call you within one working day. We will check your eligibility, explain the real cost, and only then take your file to a lender whose policy actually fits your profile.</p>
       <ul class="hero-points">
         <li><svg width="16" height="16" aria-hidden="true"><use href="#i-check"/></svg> Fees quoted in writing</li>
@@ -24,6 +24,8 @@
       </ul>
     </div>
   </section>
+
+{{>journey-loan}}
 
   <section class="section">
     <div class="container split" style="align-items:start">
@@ -136,8 +138,8 @@
               <span class="field-error"></span>
             </div>
 
-            <button class="btn btn-primary btn-block btn-lg" type="submit">Submit application <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-            <p class="form-note">By submitting you agree to be contacted about this enquiry. We do not sell your data. If you are under 18, please do not submit this form.</p>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Submit enquiry <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <p class="form-note">This is an enquiry, not a loan application. Nothing is sent to a lender until we have spoken to you and you have agreed. We do not sell your data. If you are under 18, please do not submit this form.</p>
 
             <div class="hp-field" aria-hidden="true">
               <label for="apWebsite">Company website</label>
@@ -147,40 +149,14 @@
 
           <div class="form-success" role="status" aria-live="polite">
             <span class="ico" aria-hidden="true"><svg width="28" height="28"><use href="#i-check"/></svg></span>
-            <h3>Application received.</h3>
-            <p>Thank you. A Sobhakrita advisor will call you within one working day on the number you shared. Keep your PAN, Aadhaar and latest bank statement handy. For immediate support, call <a href="tel:+918886633119">+91 88866 33119</a>.</p>
+            <h3>Enquiry received.</h3>
+            <p data-application-reference hidden></p>
+            <p>Thank you. A Sobhakrita advisor will call you within one working day on the number you shared. Nothing has been sent to a lender yet — we only take your file forward once you have agreed. Keep your PAN, Aadhaar and latest bank statement handy. For immediate support, call <a href="tel:+918886633119">+91 88866 33119</a>.</p>
           </div>
         </div>
       </div>
 
       <div class="reveal reveal-d1">
-        <div class="form-aside">
-          <h3>What happens next</h3>
-          <p>No pressure, and every charge in writing. Here is the exact sequence.</p>
-          <ul class="aside-contact">
-            <li>
-              <span class="ico" aria-hidden="true"><svg width="18" height="18"><use href="#i-phone"/></svg></span>
-              <div><strong>1. We call you</strong><span style="color:rgba(255,255,255,.75)">Within one working day, usually much sooner. We confirm your requirement and answer questions.</span></div>
-            </li>
-            <li>
-              <span class="ico" aria-hidden="true"><svg width="18" height="18"><use href="#i-calc"/></svg></span>
-              <div><strong>2. We assess eligibility</strong><span style="color:rgba(255,255,255,.75)">A soft check of income, FOIR and credit profile — before any hard enquiry is made.</span></div>
-            </li>
-            <li>
-              <span class="ico" aria-hidden="true"><svg width="18" height="18"><use href="#i-file"/></svg></span>
-              <div><strong>3. You get a shortlist</strong><span style="color:rgba(255,255,255,.75)">Two or three lenders with the real rate, fee and tenure in writing, not a sales pitch.</span></div>
-            </li>
-            <li>
-              <span class="ico" aria-hidden="true"><svg width="18" height="18"><use href="#i-badge"/></svg></span>
-              <div><strong>4. Sanction and disbursal</strong><span style="color:rgba(255,255,255,.75)">We coordinate documents and follow up with the lender until the money reaches your account.</span></div>
-            </li>
-            <li>
-              <span class="ico" aria-hidden="true"><svg width="18" height="18"><use href="#i-rupee"/></svg></span>
-              <div><strong>5. Our fee, in writing</strong><span style="color:rgba(255,255,255,.75)">No application or consultation fee. Our minimal service fee applies only after disbursal, with your written consent — quoted before documentation begins, with a GST invoice.</span></div>
-            </li>
-          </ul>
-        </div>
-
         <div class="value-card mt-3" style="padding:24px">
           <h3 style="font-size:1.05rem">Keep these ready</h3>
           <ul class="check-list" style="margin-top:10px">
@@ -252,7 +228,7 @@
       <div class="grid grid-3">
         <div class="trust-item reveal">
           <span class="trust-ico tint-green" aria-hidden="true"><svg width="21" height="21"><use href="#i-lock"/></svg></span>
-          <div><h3>Consent-first data handling</h3><p>We collect only what the application needs, under the Digital Personal Data Protection Act, 2023. You can withdraw consent or ask for correction at any time.</p></div>
+          <div><h3>Consent-first data handling</h3><p>We collect only what the enquiry needs, under the Digital Personal Data Protection Act, 2023. You can withdraw consent or ask for correction at any time.</p></div>
         </div>
         <div class="trust-item reveal reveal-d1">
           <span class="trust-ico tint-saffron" aria-hidden="true"><svg width="21" height="21"><use href="#i-shield"/></svg></span>
@@ -270,7 +246,7 @@
     <div class="container container-narrow">
       <div class="section-head is-center reveal">
         <span class="eyebrow eyebrow-center">Before you submit</span>
-        <h2 class="display-md">Application questions</h2>
+        <h2 class="display-md">Enquiry questions</h2>
       </div>
       <div class="faq reveal">
         <details class="faq-item" open>

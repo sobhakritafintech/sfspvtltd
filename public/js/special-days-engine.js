@@ -1,351 +1,134 @@
-/* ==========================================================================
-   Special Days — engine
-   Resolves ?festival=<slug> or the current IST date, renders one illustrated
-   greeting card, rotates slides, and remembers dismissal for the session.
-   ========================================================================== */
+/* Config-driven Special Days & Updates banner — Node and static-host compatible. */
 (function () {
   'use strict';
-
-  var REGISTRY = window.SPECIAL_DAYS_REGISTRY || [];
-  var ALIASES = window.SPECIAL_DAYS_ALIASES || {};
-  var LIB = window.SVG_LIBRARY || { patterns: {}, emblems: {}, decor: {} };
-  var ART = window.SD_ART || {};
-  var DEFS = window.SD_GOLD_DEFS || '';
-  var STORAGE_PREFIX = 'sd_closed_';
-  var ROTATE_MS = 5500;
-  var FADE_MS = 250;
-
   var root = document.getElementById('special-day-root');
-  if (!root || !REGISTRY.length) return;
-
-  var reduceMotion = false;
-  try {
-    reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch (err) { /* ignore */ }
-
-  /* ---------------- resolution ---------------- */
-
-  function readPreview() {
-    var value = null;
-    try {
-      value = new URLSearchParams(window.location.search).get('festival');
-    } catch (err) { /* ignore */ }
-    return value ? String(value).trim().toLowerCase() : null;
+  if (!root) return;
+  var configUrl = '/config/special-days.config.json';
+  var manifestUrl = '/banners/manifest.json';
+  var partialUrl = '/banner.html';
+  var settings = { autoScrollMs: 4500, transitionMs: 450, updatesMode: 'merge', showCaptionOverlay: false };
+  var timer = null, index = 0, track = null, slides = [], dots = [], hoverPaused = false;
+  function json(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+  function text(v) { return String(v == null ? '' : v); }
+  function safeUrl(v) {
+    var s = text(v).replace(/\\/g, '/');
+    var parts = s.split('/');
+    if (parts.length !== 3 || parts[0] !== 'banners') return '';
+    var folder = parts[1], file = parts[2];
+    if (!/^[a-z0-9-]+$/i.test(folder) || !file || file === '.' || file === '..' || /[\\/]/.test(file)) return '';
+    if (!/\.(webp|png|jpe?g)$/i.test(file)) return '';
+    return '/banners/' + encodeURIComponent(folder) + '/' + encodeURIComponent(file);
   }
-
-  function bySlug(slug) {
-    if (!slug) return null;
-    var key = ALIASES[slug] || slug;
-    for (var i = 0; i < REGISTRY.length; i++) {
-      if (REGISTRY[i].slug === key) return REGISTRY[i];
-    }
-    return null;
+  function todayMD() {
+    var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', month: '2-digit', day: '2-digit' }).formatToParts(new Date()), o = {};
+    p.forEach(function (x) { if (x.type === 'month' || x.type === 'day') o[x.type] = x.value; });
+    return o.month + '-' + o.day;
   }
-
-  function istDate() {
-    var parts;
-    try {
-      parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).formatToParts(new Date());
-    } catch (err) {
-      parts = null;
-    }
-    if (parts) {
-      var out = {};
-      for (var i = 0; i < parts.length; i++) {
-        if (parts[i].type === 'year' || parts[i].type === 'month' || parts[i].type === 'day') {
-          out[parts[i].type] = parts[i].value;
-        }
-      }
-      if (out.year && out.month && out.day) {
-        return { ymd: out.year + '-' + out.month + '-' + out.day, md: out.month + '-' + out.day };
-      }
-    }
-    var now = new Date();
-    var m = String(now.getMonth() + 1).padStart(2, '0');
-    var d = String(now.getDate()).padStart(2, '0');
-    return { ymd: now.getFullYear() + '-' + m + '-' + d, md: m + '-' + d };
+  function previewSlug() { try { return new URLSearchParams(location.search).get('festival'); } catch (_) { return null; } }
+  function normalizeManifest(data) {
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.folders)) return data.folders;
+    if (data && data.images && Array.isArray(data.images)) return [{ folder: 'updates', images: data.images }];
+    return [];
   }
-
-  function byDate() {
-    var today = istDate();
-    var i;
-    for (i = 0; i < REGISTRY.length; i++) {
-      if (REGISTRY[i].date === today.ymd) return REGISTRY[i];
-    }
-    for (i = 0; i < REGISTRY.length; i++) {
-      if (REGISTRY[i].date === today.md) return REGISTRY[i];
-    }
-    return null;
+  function imagesFor(manifest, entryOrFolder) {
+    var names = typeof entryOrFolder === 'string' ? [entryOrFolder] : [entryOrFolder && (entryOrFolder.folder || entryOrFolder.slug)].concat(entryOrFolder && Array.isArray(entryOrFolder.aliases) ? entryOrFolder.aliases : []);
+    names = names.filter(Boolean);
+    var list = [];
+    names.forEach(function (name) {
+      var item = manifest.find(function (x) { return x.folder === name || x.slug === name; });
+      if (item && Array.isArray(item.images)) list = list.concat(item.images);
+    });
+    var seen = Object.create(null);
+    return list.map(function (v) { return safeUrl(typeof v === 'string' ? v : v && (v.path || v.src || v.file)); }).filter(function (url) { if (!url || seen[url]) return false; seen[url] = true; return true; }).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); });
   }
-
-  function wasClosed(slug) {
-    try {
-      return window.sessionStorage.getItem(STORAGE_PREFIX + slug) === '1';
-    } catch (err) {
-      return false;
-    }
+  function create(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
+  function stop() { if (timer) window.clearInterval(timer); timer = null; }
+  function paused() { return hoverPaused || document.hidden; }
+  function go(n) {
+    if (!track || !slides.length) return;
+    index = (n + slides.length) % slides.length;
+    track.style.transform = 'translateX(-' + (index * 100) + '%)';
+    dots.forEach(function (d, i) { d.classList.toggle('is-current', i === index); d.setAttribute('aria-pressed', i === index ? 'true' : 'false'); });
   }
-
-  function markClosed(slug) {
-    try {
-      window.sessionStorage.setItem(STORAGE_PREFIX + slug, '1');
-    } catch (err) { /* ignore */ }
-  }
-
-  var previewSlug = readPreview();
-  if (previewSlug === 'none' || previewSlug === 'off' || previewSlug === '0') {
-    return;
-  }
-
-  var entry = null;
-  var isPreview = false;
-
-  if (previewSlug) {
-    entry = bySlug(previewSlug);
-    isPreview = !!entry;
-  }
-
-  if (!entry) {
-    entry = byDate();
-    if (!entry) return;
-  }
-
-  if (!isPreview && wasClosed(entry.slug)) return;
-
-  /* ---------------- rendering ---------------- */
-
-  function el(tag, className) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    return node;
-  }
-
-  function svg(source) {
-    var box = el('div');
-    box.innerHTML = source || '';
-    return box.firstElementChild;
-  }
-
-  function artBox(className, source) {
-    if (!source) return null;
-    var node = el('div', className);
-    node.setAttribute('aria-hidden', 'true');
-    var mark = svg(source);
-    if (!mark) return null;
-    node.appendChild(mark);
-    return node;
-  }
-
-  function patternMarkup(key) {
-    return LIB.patterns[key] || LIB.patterns.none || '';
-  }
-
-  function emblemMarkup(key) {
-    return LIB.emblems[key] || LIB.emblems.sparkle || '';
-  }
-
-  function decorMarkup(key) {
-    return LIB.decor[key] || '';
-  }
-
-  var card = el('section', 'sd-card ' + (entry.theme || 'theme-royal'));
-  card.setAttribute('role', 'region');
-  card.setAttribute('aria-label', 'Special Day Greeting');
-  card.setAttribute('data-decor', entry.decor || 'none');
-
-  /* cream sky with fireworks either side of the arch */
-  var fireLeft = artBox('sd-fireworks sd-fireworks--left', ART.fireworks);
-  if (fireLeft) card.appendChild(fireLeft);
-
-  var fireRight = artBox('sd-fireworks sd-fireworks--right', ART.fireworks);
-  if (fireRight) card.appendChild(fireRight);
-
-  var panel = el('div', 'sd-panel');
-
-  /* marigold garland hugging the arch dome + side strands */
-  var archArt = artBox('sd-archart', ART.archGarland);
-  if (archArt) panel.appendChild(archArt);
-
-  /* lanterns hanging inside the arch shoulders */
-  var lanternLeft = artBox('sd-lantern sd-lantern--left', ART.lantern);
-  if (lanternLeft) panel.appendChild(lanternLeft);
-
-  var lanternRight = artBox('sd-lantern sd-lantern--right', ART.lantern);
-  if (lanternRight) panel.appendChild(lanternRight);
-
-  /* greeting copy */
-  var content = el('div', 'sd-content');
-
-  var eyebrow = el('div', 'sd-eyebrow');
-  var title = el('h2', 'sd-title');
-  var subtitle = el('p', 'sd-subtitle');
-
-  content.appendChild(eyebrow);
-  content.appendChild(title);
-  content.appendChild(subtitle);
-  panel.appendChild(content);
-
-  /* the day's own ornament, resting on the arch base */
-  var decorBox = artBox('sd-decor', decorMarkup(entry.decor));
-  if (decorBox) panel.appendChild(decorBox);
-
-  var dots = el('div', 'sd-dots');
-  dots.setAttribute('role', 'tablist');
-  dots.setAttribute('aria-label', 'Greeting slides');
-  panel.appendChild(dots);
-
-  var closeBtn = el('button', 'sd-close');
-  closeBtn.type = 'button';
-  closeBtn.setAttribute('aria-label', 'Close greeting');
-  closeBtn.innerHTML = '&times;';
-
-  card.appendChild(panel);
-  card.appendChild(closeBtn);
-
-  if (DEFS) {
-    var defsBox = svg(DEFS);
-    if (defsBox) root.appendChild(defsBox);
-  }
-  root.appendChild(card);
-  root.setAttribute('data-active', 'true');
-  root.setAttribute('data-slug', entry.slug);
-
-  var slides = entry.slides || [];
-  var index = 0;
-  var timer = null;
-  var paused = false;
-  var manual = false;
-
-  function paint(i) {
-    var slide = slides[i];
-    if (!slide) return;
-    eyebrow.textContent = slide.eyebrow || '';
-    title.textContent = slide.title || '';
-    subtitle.textContent = slide.subtitle || '';
-  }
-
-  function syncDots() {
-    var buttons = dots.children;
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].setAttribute('aria-selected', i === index ? 'true' : 'false');
-      buttons[i].tabIndex = i === index ? 0 : -1;
-    }
-  }
-
-  if (slides.length > 1) {
-    for (var d = 0; d < slides.length; d++) {
-      (function (i) {
-        var dot = el('button');
-        dot.type = 'button';
-        dot.setAttribute('role', 'tab');
-        dot.setAttribute('aria-label', 'Greeting ' + (i + 1) + ' of ' + slides.length);
-        dot.addEventListener('click', function () {
-          manual = true;
-          stopTimer();
-          goTo(i, true);
-        });
-        dots.appendChild(dot);
-      })(d);
-    }
-  }
-
-  function goTo(i, immediate) {
-    if (!slides.length || i === index) {
-      if (immediate) syncDots();
-      return;
-    }
-    if (immediate || reduceMotion) {
-      index = i;
-      paint(index);
-      syncDots();
-      return;
-    }
-    content.classList.add('is-fading');
-    window.setTimeout(function () {
-      index = i;
-      paint(index);
-      syncDots();
-      content.classList.remove('is-fading');
-    }, FADE_MS);
-  }
-
-  function advance() {
+  function start() {
+    stop();
     if (slides.length < 2) return;
-    goTo((index + 1) % slides.length, false);
+    timer = window.setInterval(function () { if (!paused()) go(index + 1); }, Math.max(1000, Number(settings.autoScrollMs) || 4500));
   }
-
-  function stopTimer() {
-    if (timer) {
-      window.clearInterval(timer);
-      timer = null;
-    }
+  function captionFor(entry) {
+    var box = create('div', 'sd-caption');
+    var title = create('h2'); title.textContent = text(entry.titleTe) + (entry.titleEn ? ' · ' + text(entry.titleEn) : '');
+    var msg = create('p'); msg.textContent = text(entry.messageTe);
+    box.appendChild(title); box.appendChild(msg); return box;
   }
-
-  function startTimer() {
-    stopTimer();
-    if (slides.length < 2 || paused || manual || reduceMotion) return;
-    timer = window.setInterval(advance, ROTATE_MS);
+  function render(images, entry) {
+    if (!images.length) return;
+    return fetch(partialUrl, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('Banner partial unavailable'); return r.text(); }).then(function (html) {
+      root.innerHTML = html;
+      track = root.querySelector('#sd-track');
+      var dotsHost = root.querySelector('#sd-dots');
+      if (!track || !dotsHost) throw new Error('Banner partial has missing required elements');
+      track.style.setProperty('--sd-transition', (Number(settings.transitionMs) || 450) + 'ms');
+      slides = []; dots = [];
+      images.forEach(function (src, i) {
+        var slide = create('div', 'sd-slide');
+        slide.style.setProperty('--sd-image', 'url("' + src.replace(/"/g, '%22') + '")');
+        var img = create('img'); img.src = src; img.alt = entry ? text(entry.titleEn || entry.slug) : 'Sobhakrita Fintech Solutions updates'; img.loading = i === 0 ? 'eager' : 'lazy'; img.decoding = 'async';
+        slide.appendChild(img);
+        if (settings.showCaptionOverlay && entry) slide.appendChild(captionFor(entry));
+        track.appendChild(slide); slides.push(slide);
+        var dot = create('button', 'sd-dot' + (i === 0 ? ' is-current' : '')); dot.type = 'button'; dot.setAttribute('aria-label', 'Show banner ' + (i + 1) + ' of ' + images.length); dot.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+        dot.addEventListener('click', function () { go(i); start(); });
+        dotsHost.appendChild(dot); dots.push(dot);
+      });
+      root.classList.add('is-active');
+      var viewport = root.querySelector('#sd-viewport');
+      if (viewport) {
+        viewport.addEventListener('mouseenter', function () { hoverPaused = true; });
+        viewport.addEventListener('mouseleave', function () { hoverPaused = false; });
+        var touchStartX = null;
+        viewport.addEventListener('touchstart', function (event) { if (event.touches && event.touches.length === 1) touchStartX = event.touches[0].clientX; }, { passive: true });
+        viewport.addEventListener('touchend', function (event) {
+          if (touchStartX === null || !event.changedTouches || !event.changedTouches.length) return;
+          var delta = event.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(delta) > 45 && slides.length > 1) { go(index + (delta < 0 ? 1 : -1)); start(); }
+          touchStartX = null;
+        }, { passive: true });
+        viewport.addEventListener('keydown', function (event) {
+          if (event.key === 'ArrowRight') { go(index + 1); start(); }
+          else if (event.key === 'ArrowLeft') { go(index - 1); start(); }
+        });
+      }
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); else stop(); });
+      start();
+    });
   }
-
-  paint(0);
-  syncDots();
-  startTimer();
-
-  card.addEventListener('mouseenter', function () {
-    paused = true;
-    stopTimer();
-  });
-  card.addEventListener('mouseleave', function () {
-    paused = false;
-    startTimer();
-  });
-  card.addEventListener('focusin', function () {
-    paused = true;
-    stopTimer();
-  });
-  card.addEventListener('focusout', function (event) {
-    if (!card.contains(event.relatedTarget)) {
-      paused = false;
-      startTimer();
+  Promise.all([json(configUrl), json('/api/banners').catch(function () { return json(manifestUrl); }).catch(function () { return json('/banners/manifest.json'); })]).then(function (results) {
+    var cfg = results[0] || {}, manifest = normalizeManifest(results[1]);
+    settings = Object.assign(settings, cfg.settings || {});
+    var entries = Array.isArray(cfg.specialDays) ? cfg.specialDays : [];
+    var preview = previewSlug(), entry = null, activeEntries = [];
+    if (preview) {
+      entry = entries.find(function (x) { return x.folder === preview || x.slug === preview || (Array.isArray(x.aliases) && x.aliases.indexOf(preview) !== -1); }) || null;
+      if (entry) activeEntries = [entry];
     }
-  });
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      stopTimer();
-    } else {
-      startTimer();
+    if (!entry) {
+      activeEntries = entries.filter(function (x) { return x.date === todayMD(); });
+      entry = activeEntries.length ? activeEntries[0] : null;
     }
-  });
-
-  closeBtn.addEventListener('click', function () {
-    stopTimer();
-    if (!isPreview) markClosed(entry.slug);
-    root.classList.add('sd-leaving');
-    var finish = function () {
-      root.classList.remove('sd-leaving');
-      root.removeAttribute('data-active');
-      root.style.display = 'none';
-      card.setAttribute('hidden', '');
-    };
-    if (reduceMotion) {
-      finish();
-      return;
-    }
-    window.setTimeout(finish, 300);
-  });
-
-  /* expose a tiny hook for QA scripts */
-  window.specialDays = {
-    slug: entry.slug,
-    slides: slides.length,
-    preview: isPreview,
-    next: function () { manual = true; stopTimer(); advance(); },
-    goTo: function (i) { manual = true; stopTimer(); goTo(i, true); }
-  };
-})();
+    // If two occasions fall on the same date, include images from every matching occasion.
+    var festivalImages = activeEntries.reduce(function (all, day) {
+      return all.concat(imagesFor(manifest, day));
+    }, []);
+    var updates = imagesFor(manifest, 'updates');
+    var selected = [];
+    if (preview && entry && festivalImages.length) selected = settings.updatesMode === 'merge' ? festivalImages.concat(updates) : festivalImages;
+    else if (entry && festivalImages.length) selected = settings.updatesMode === 'merge' ? festivalImages.concat(updates) : festivalImages;
+    else if (updates.length) selected = updates;
+    if (selected.length) return render(selected, entry);
+    // Keep root fully collapsed; no partial request or layout shift when inactive.
+    root.classList.remove('is-active'); root.style.display = 'none'; root.style.height = '0';
+  }).catch(function (err) { root.classList.remove('is-active'); root.style.display = 'none'; root.style.height = '0'; if (window.console && console.warn) console.warn('[special-days] Banner not loaded:', err.message); });
+  window.addEventListener('beforeunload', stop);
+}());

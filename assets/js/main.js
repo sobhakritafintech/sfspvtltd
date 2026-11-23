@@ -65,7 +65,7 @@
       closeNav();
       $$(".has-menu.is-open").forEach(function (m) {
         m.classList.remove("is-open");
-        var b = m.querySelector(".nav-link");
+        var b = m.querySelector(".nav-link, [data-apply-menu]");
         if (b) b.setAttribute("aria-expanded", "false");
       });
     }
@@ -101,6 +101,32 @@
     }
   });
 
+  /* Apply Now dropdown: click/touch, keyboard, and outside-click support */
+  var applyMenu = $(".apply-menu");
+  var applyButton = $("[data-apply-menu]");
+  if (applyMenu && applyButton) {
+    applyButton.addEventListener("click", function (event) {
+      event.preventDefault();
+      var open = applyMenu.classList.toggle("is-open");
+      applyButton.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", function (event) {
+      if (!applyMenu.contains(event.target)) {
+        applyMenu.classList.remove("is-open");
+        applyButton.setAttribute("aria-expanded", "false");
+      }
+    });
+    applyButton.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        applyMenu.classList.add("is-open");
+        applyButton.setAttribute("aria-expanded", "true");
+        var first = applyMenu.querySelector('[role="menuitem"]');
+        if (first) first.focus();
+      }
+    });
+  }
+
   /* ---------------- 4. Active nav item ---------------- */
   var path = window.location.pathname.split("/").pop() || "index.html";
   if (path === "") path = "index.html";
@@ -108,8 +134,9 @@
   if (path === "index.html") navKey = "home";
   else if (/^(personal|business|home|mortgage|car|education|industrial)-loan\.html$/.test(path) || path === "loans.html") navKey = "loans";
   else if (path === "about.html") navKey = "about";
+  else if (path === "insurance-services.html" || path === "insurance-enquiry.html") navKey = "insurance";
   else if (path === "emi-calculator.html") navKey = "emi";
-  else if (path === "contact.html" || path === "book-a-call.html" || path === "apply.html") navKey = "contact";
+  else if (path === "contact.html" || path === "book-a-call.html" || path === "enquiry.html") navKey = "contact";
   else if (path === "careers.html") navKey = "careers";
   $$("[data-nav]").forEach(function (el) {
     if (el.getAttribute("data-nav") === navKey) {
@@ -563,6 +590,8 @@
       }
       submitError.textContent = "";
 
+      var requestId = form.dataset.requestId || ((window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2)));
+      form.dataset.requestId = requestId;
       var formFields = {};
       new FormData(form).forEach(function (value, name) {
         if (typeof value === "string") formFields[name] = value;
@@ -577,6 +606,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             formType: form.dataset.leadForm,
+            type: form.dataset.applicationType || (form.dataset.leadForm === "application" || form.dataset.leadForm === "callback" ? "loan" : form.dataset.leadForm === "insuranceApplication" ? "insurance" : "other"),
+            requestId: requestId,
             page: window.location.pathname,
             fields: formFields,
             attachment: attachment
@@ -584,7 +615,7 @@
         });
       }).then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (body) {
-          if (!response.ok || !body.ok || !body.emailSent) {
+          if (!response.ok || !body.ok || (!body.persisted && !body.emailSent)) {
             throw new Error(body.error || "We could not submit your request. Please try again or contact us by phone or email.");
           }
 
@@ -592,12 +623,23 @@
           var success = card.querySelector(".form-success");
           form.style.display = "none";
           if (success) {
+            var reference = success.querySelector("[data-application-reference]");
+            if (reference) {
+              if (body.applicationNumber) {
+                var currentStatus = body.status || "Received";
+                reference.textContent = "Application submitted successfully. Application number: " + body.applicationNumber + ". Current status: " + currentStatus + ". " + (body.smsSent ? "We have sent your application number and status to your registered mobile number." : "Please keep this application number for status enquiries. Mobile SMS confirmation is not available until the SMS gateway is configured.");
+                reference.hidden = false;
+              } else {
+                reference.hidden = true;
+              }
+            }
             success.classList.add("is-visible");
             success.setAttribute("tabindex", "-1");
             success.focus({ preventScroll: true });
             success.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
           }
           form.reset();
+          delete form.dataset.requestId;
         });
       }).catch(function (error) {
         submitError.textContent = error.message || "We could not submit your request. Please try again or contact us by phone or email.";

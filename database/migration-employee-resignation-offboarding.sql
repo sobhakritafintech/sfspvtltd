@@ -1,0 +1,45 @@
+-- Employee resignation, cancellation and auditable offboarding workflow.
+CREATE TABLE IF NOT EXISTS employee_exit_requests (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ employee_id BIGINT UNSIGNED NOT NULL,
+ manager_id BIGINT UNSIGNED NOT NULL,
+ reason VARCHAR(2000) NOT NULL,
+ requested_last_working_day DATE NOT NULL,
+ approved_last_working_day DATE NULL,
+ status ENUM('Pending','Approved','Rejected','Cancellation Pending','Cancelled','Completed') NOT NULL DEFAULT 'Pending',
+ manager_note VARCHAR(2000) NULL,
+ reviewed_by BIGINT UNSIGNED NULL,
+ reviewed_at DATETIME NULL,
+ cancellation_reason VARCHAR(2000) NULL,
+ cancellation_requested_at DATETIME NULL,
+ cancellation_reviewed_by BIGINT UNSIGNED NULL,
+ cancellation_reviewed_at DATETIME NULL,
+ offboarded_at DATETIME NULL,
+ credentials_cleaned_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ CONSTRAINT fk_exit_employee FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_exit_manager FOREIGN KEY (manager_id) REFERENCES employees(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_exit_reviewer FOREIGN KEY (reviewed_by) REFERENCES employees(id) ON DELETE SET NULL,
+ CONSTRAINT fk_exit_cancel_reviewer FOREIGN KEY (cancellation_reviewed_by) REFERENCES employees(id) ON DELETE SET NULL,
+ KEY idx_exit_employee_status (employee_id,status),
+ KEY idx_exit_manager_status (manager_id,status),
+ KEY idx_exit_due (status,approved_last_working_day,offboarded_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS application_assignment_history (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ application_id BIGINT UNSIGNED NOT NULL,
+ previous_employee_id BIGINT UNSIGNED NULL,
+ new_employee_id BIGINT UNSIGNED NULL,
+ changed_by BIGINT UNSIGNED NULL,
+ changed_by_type ENUM('employee','admin','system') NOT NULL DEFAULT 'system',
+ reason VARCHAR(500) NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_assignment_app FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE,
+ CONSTRAINT fk_assignment_previous FOREIGN KEY (previous_employee_id) REFERENCES employees(id) ON DELETE SET NULL,
+ CONSTRAINT fk_assignment_new FOREIGN KEY (new_employee_id) REFERENCES employees(id) ON DELETE SET NULL,
+ KEY idx_assignment_app_date (application_id,created_at),
+ KEY idx_assignment_previous (previous_employee_id,created_at),
+ KEY idx_assignment_new (new_employee_id,created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

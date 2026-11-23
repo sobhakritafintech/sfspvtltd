@@ -1,0 +1,92 @@
+<!--@title: Insurance Enquiry | Sobhakrita Fintech Solutions-->
+<!--@desc: Submit an insurance enquiry to Sobhakrita Fintech Solutions. Share your preferred type of cover and an advisor will contact you.-->
+<!--@slug: insurance-enquiry.html-->
+<!--@page: insurance-enquiry-->
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li><a href="index.html">Home</a></li><li class="sep" aria-hidden="true">/</li><li><a href="insurance-services.html">Insurance Services</a></li><li class="sep" aria-hidden="true">/</li><li aria-current="page">Insurance Enquiry</li></ol></nav>
+      <span class="eyebrow">Insurance enquiry</span>
+      <h1 class="display-xl">Find cover that fits your needs.</h1>
+      <p class="lead">Tell us what type of protection you are exploring. A Sobhakrita advisor can help explain available options and the next steps. This enquiry is separate from a loan application and does not guarantee policy issuance or pricing.</p>
+    </div>
+  </section>
+
+{{>journey-insurance}}
+
+  <section class="section">
+    <div class="container split" style="align-items:start">
+      <div class="reveal">
+        <span class="eyebrow">Your insurance requirement</span>
+        <h2 class="display-lg">Request an insurance consultation</h2>
+        <p class="lead">Share only the information needed for an initial conversation. Do not submit identity documents or sensitive medical details in this form.</p>
+        <div class="form-card mt-3">
+          <form data-lead-form="insuranceEnquiry" data-application-type="insurance" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="insType">Type of insurance <span class="req">*</span></label>
+                <select id="insType" name="insurance_type" required>
+                  <option value="">Select a type</option>
+                  <option>Life Insurance</option><option>Health Insurance</option><option>Term Insurance</option><option>Motor Insurance</option><option>Business Insurance</option><option>Not sure — help me choose</option>
+                </select><span class="field-error"></span>
+              </div>
+              <div class="field">
+                <label for="insName">Full name <span class="req">*</span></label>
+                <input id="insName" name="name" type="text" autocomplete="name" required maxlength="120" placeholder="Your full name"><span class="field-error"></span>
+              </div>
+              <div class="field">
+                <label for="insPhone">Registered / contact mobile number <span class="req">*</span></label>
+                <input id="insPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile number"><span class="field-error"></span>
+              </div>
+              <div class="field">
+                <label for="insEmail">Email address</label>
+                <input id="insEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com"><span class="field-error"></span>
+              </div>
+              <div class="field">
+                <label for="insCity">City / district <span class="req">*</span></label>
+                <input id="insCity" name="city" type="text" autocomplete="address-level2" required placeholder="Your city or district"><span class="field-error"></span>
+              </div>
+              <div class="field">
+                <label for="insCover">Cover or policy requirement</label>
+                <input id="insCover" name="cover_requirement" type="text" maxlength="250" placeholder="Optional, if known"><span class="field-error"></span>
+              </div>
+              <div class="field field-full">
+                <label for="insMessage">Question or additional context</label>
+                <textarea id="insMessage" name="message" maxlength="2000" placeholder="Tell us what you would like help understanding. Please do not include medical history or identity-document numbers."></textarea><span class="field-error"></span>
+              </div>
+            </div>
+            <div class="field check-field field-full mt-2">
+              <label class="check-line" for="insConsent"><input id="insConsent" name="consent" type="checkbox" required><span>I authorise Sobhakrita Fintech Solutions Private Limited and its authorised representatives to contact me about this insurance enquiry and process the details I submit in accordance with the <a href="privacy-policy.html">Privacy Policy</a> and <a href="terms-conditions.html">Terms &amp; Conditions</a>. I understand this is an enquiry, not an insurance policy or quote.</span></label><span class="field-error"></span>
+            </div>
+            <div class="hp-field" aria-hidden="true"><label for="insWebsite">Company website</label><input id="insWebsite" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Submit insurance enquiry <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <p class="form-note">Do not submit payment details, passwords, identity-document numbers or medical records here.</p>
+          </form>
+          <div class="form-success" role="status" aria-live="polite">
+            <span class="ico" aria-hidden="true"><svg width="28" height="28"><use href="#i-check"/></svg></span>
+            <h3>Insurance enquiry received.</h3>
+            <p data-application-reference hidden></p>
+            <p>Thank you. An advisor will contact you to discuss your enquiry. For immediate support, call <a href="tel:+918886633119">+91 88866 33119</a>.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="reveal reveal-d1">
+        <div class="value-card" style="padding:24px">
+          <h3 style="font-size:1.05rem">Keep these ready</h3>
+          <ul class="check-list" style="margin-top:10px">
+            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-user"/></svg> Date of birth of the person to be insured</li>
+            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-shield"/></svg> Existing policies and the cover you already hold</li>
+            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-heart"/></svg> Basic medical history, if the insurer asks</li>
+            <li><svg width="16" height="16" aria-hidden="true"><use href="#i-rupee"/></svg> A premium budget you are comfortable with</li>
+          </ul>
+          <p class="form-note" style="margin-top:14px">Please do not share medical records or identity-document numbers on this page. We will collect only what the insurer needs, with your consent.</p>
+        </div>
+        <div class="notice mt-3">
+          <svg width="18" height="18" aria-hidden="true"><use href="#i-shield"/></svg>
+          <span><strong>The insurer decides:</strong> policy terms, premium, underwriting and claim outcomes rest with the insurer. We explain the fine print before you sign and never advise you to hide a material fact.</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>

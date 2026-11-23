@@ -1,0 +1,108 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const portal = fs.readFileSync(path.join(__dirname, '..', 'portal', 'portal.js'), 'utf8');
+const api = fs.readFileSync(path.join(__dirname, '..', 'node-api.js'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, '..', 'portal', 'portal.css'), 'utf8');
+const customerHtml = fs.readFileSync(path.join(__dirname, '..', 'portal', 'customer.html'), 'utf8');
+const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+assert.match(portal, /href="\$\{role === 'customer' \? '#overview' : '\/'\}"/, 'customer logo should route to Home inside the portal');
+assert.match(portal, /initCustomerSessionGuards\(\)/, 'customer portal should install session safety controls');
+assert.match(portal, /const IDLE_LIMIT = 15 \* 60 \* 1000/, 'customer session should warn after 15 minutes of inactivity');
+assert.match(portal, /const WARNING_LIMIT = 60/, 'inactivity warning should allow a 60-second response window');
+assert.match(portal, /Yes, sign out/, 'browser Back should offer a deliberate sign-out confirmation');
+assert.match(portal, /Stay in portal/, 'browser Back cancellation should retain the customer session');
+assert.match(portal, /data-copy=/, 'application references should have copy controls');
+assert.match(portal, /sobhi-rich-list/, 'chat responses should render semantic lists');
+assert.match(portal, /Open requests/, 'application detail should show its related open support requests');
+assert.match(portal, /portal-phase-tracker/, 'customer application detail should render a dedicated progress panel');
+assert.match(portal, /phaseLabels/, 'application progress should use the four customer-facing milestones');
+assert.match(portal, /completedDisbursal/, 'only an explicit disbursal status should mark the journey complete');
+assert.match(api, /'Disbursed'/, 'the backend should support an explicit disbursal status');
+assert.match(css, /portal-phase-step\.is-done/, 'completed milestones should use the green success state');
+assert.match(css, /portal-phase-step\.is-current/, 'the current milestone should be visually focused');
+assert.match(css, /portal-phase-marker\s*\{[\s\S]*?background: #eef1f3/, 'future milestones should have neutral marker styling');
+
+assert.match(portal, /Total applications.*m\.applications.*all/, 'Home should provide a clickable total-application metric');
+assert.match(portal, /Closed.*m\.closed.*closed/, 'Home should display a separate closed-application metric');
+assert.match(portal, /data-delete-document=/, 'uploaded documents should expose a delete action');
+assert.match(portal, /portalPageFooter/, 'customer internal views should expose a contextual back control below page content');
+assert.match(portal, /portalPageBack/, 'the bottom back control should navigate to the previous portal section');
+assert.match(portal, /history.pushState/, 'customer internal navigation should preserve browser history');
+assert.match(portal, /\['Personal', \[\['overview','Home'\],\['profile','My Profile'\]\]\]/, 'customer profile should be available under Personal navigation');
+assert.match(portal, /\['My Applications'/, 'customer navigation should use a dedicated applications section rather than Professional');
+assert.doesNotMatch(portal, /\['Professional'/, 'customer navigation should not expose a Professional section');
+assert.match(portal, /portal-signout-btn[\s\S]*aria-label="Sign out"/, 'customer sign out should be an accessible header icon');
+assert.match(portal, /function canCustomerDeleteDocument\(document\)[\s\S]*?!document\.request_id \|\| document\.status !== 'Accepted'/, 'personal-library files should remain deletable while accepted requested files are protected');
+assert.match(api, /r\.id request_id[\s\S]*?NULL request_id/, 'document API should distinguish requested files from personal-library files');
+assert.match(customerHtml, /portal\.js\?v=\d{8}[a-z0-9]+/, 'customer portal must load the cache-busted release JavaScript');
+assert.match(customerHtml, /portal\.css\?v=\d{8}[a-z0-9]+/, 'customer portal must load the cache-busted release styles');
+assert.match(indexHtml, /rel=\"prefetch\" href=\"\/login\.html\" as=\"document\"/, 'public Home should prefetch the login page');
+assert.match(portal, /All active statuses/, 'application list should support an active-status filter');
+assert.match(api, /fields\.action !== 'library'/, 'document API should support personal-library uploads');
+assert.match(api, /req\.method === 'DELETE'/, 'document API should support authenticated document deletion');
+assert.match(api, /This document has already been accepted and cannot be deleted/, 'accepted documents must be protected from deletion');
+assert.match(api, /SUM\(status='Closed'\) closed/, 'closed metric should count only explicitly closed applications');
+assert.match(api, /application\.document_reviewed/, 'document review should generate a customer notification');
+assert.match(api, /query\.reply/, 'employee replies should generate a customer notification');
+assert.match(api, /application\.status/, 'application status changes should generate a customer notification');
+assert.match(css, /\.portal-top \{ overflow: visible; z-index: 40; \}/, 'notification popover should not be clipped by the header');
+assert.match(css, /portal-top-customer/, 'customer header should use the compact utility-bar layout');
+assert.match(css, /portal-top-customer[\s\S]*?background: transparent;[\s\S]*?border: 0;[\s\S]*?box-shadow: none;/, 'customer utility actions must not sit inside an enclosing card');
+assert.match(css, /portal-page-footer[\s\S]*?justify-content: flex-start/, 'back navigation should appear below the page content');
+assert.match(css, /portal-delete-document \{ padding:0; border:0; background:transparent/, 'delete should appear as a text action matching Download, not a button');
+assert.match(css, /\.portal-confirm-backdrop/, 'session confirmation dialog should have a visible modal treatment');
+assert.match(css, /\.portal-home-hero \{[\s\S]*?background: linear-gradient\(118deg, #fff/, 'Home welcome panel should visually integrate with the light card system');
+assert.match(css, /\.portal-recent-row \{ grid-template-columns: minmax\(180px/, 'recent application rows should use aligned desktop columns');
+
+assert.match(portal, /id=\"applicationDocumentUpload\"/, 'application overview should provide an additional document upload form');
+assert.match(portal, /id=\"applicationSupportRequest\"/, 'application overview should provide a per-application support request form');
+assert.match(portal, /id=\"openApplicationDocumentModal\"/, 'application documents should be added through the Uploaded documents action');
+assert.match(portal, /id=\"applicationDocumentModal\"/, 'application document form should open in an accessible modal');
+assert.doesNotMatch(portal, /panel\('Add a document'/, 'application detail should not show a second inline Add a document section');
+assert.match(portal, /data-query-row/, 'clicking a support conversation row should open its complete conversation');
+assert.doesNotMatch(portal, /Back to applications|Back to Support/, 'detail pages should not show duplicate destination-specific Back buttons');
+assert.match(portal, /Send request/, 'customers should be able to raise support requests from application overview');
+assert.match(api, /applicationDocuments/, 'application overview API should return directly linked application documents');
+assert.match(api, /fields\.applicationId/, 'document API should accept an application-linked upload');
+assert.match(api, /await appAccess\(user, applicationId\)/, 'application-linked uploads must enforce application ownership');
+assert.match(api, /INSERT INTO queries\(customer_id,application_id,subject,category\)/, 'support requests must persist the selected application relationship');
+assert.match(fs.readFileSync(path.join(__dirname, '..', 'database', 'migration-application-linked-documents.sql'), 'utf8'), /ADD COLUMN application_id/, 'existing databases need the application-linked document migration');
+
+console.log('Customer portal UX regression checks passed.');
+
+assert.match(portal, /mark-notification-read/, 'opening a notification should mark only that notification as read');
+assert.match(portal, /data-notification-query/, 'support notifications should carry the exact support request destination');
+assert.doesNotMatch(portal, /markNotificationsRead\(\)/, 'opening the notification panel must not mark every notification as read');
+assert.match(api, /query_id,channel,event_key/, 'notifications should persist their support-request destination');
+assert.match(api, /WHERE user_type=\? AND user_id=\? AND is_read=0/, 'notification list should return only unread notifications');
+
+assert.match(portal, /mark-notification-read/, 'opening a notification should mark only that notification as read');
+assert.match(portal, /data-notification-query/, 'support notifications should carry the exact support request destination');
+assert.doesNotMatch(portal, /markNotificationsRead\(\)/, 'opening the notification panel must not mark every notification as read');
+assert.match(api, /query_id,channel,event_key/, 'notifications should persist their support-request destination');
+assert.match(api, /WHERE user_type=\? AND user_id=\? AND is_read=0/, 'notification list should return only unread notifications');
+assert.match(fs.readFileSync(path.join(__dirname, '..', 'database', 'migration-customer-notification-targets.sql'), 'utf8'), /ADD COLUMN query_id/, 'existing databases need the support-notification target migration');
+
+assert.match(portal, /Request summary/, 'request conversation should show a request summary panel');
+assert.match(portal, /summaryFields\.map/, 'request summary should display available request metadata');
+assert.match(portal, /Request message history/, 'request conversation should identify the message history');
+assert.match(css, /portal-request-layout/, 'request conversation should use a responsive summary layout');
+
+assert.match(portal, /Submit application/, 'all portal roles should have a real application submission entry point');
+assert.match(portal, /action: 'create-application'/, 'portal submission should create an application record');
+assert.match(api, /if\(a==='create-application'&&req\.method==='POST'\)/, 'application creation endpoint should accept authenticated portal roles');
+assert.match(api, /if\(a==='set-lender'&&req\.method==='POST'\)/, 'staff should be able to assign or change the processing lender');
+assert.match(api, /visibility\) VALUES\(\?,\?,\?,'lender_changed'/, 'lender changes should be recorded as internal history');
+assert.match(api, /if\(role==='customer'\)\{const \{lender_id,\.\.\.customerSafe\}=visibleApplication/, 'customer application responses must not expose lender identifiers');
+assert.match(portal, /portal-lender-sidepanel/, 'lender assignment and lender history should appear in a staff-only side panel');
+
+assert.match(css, /text-transform: none !important/, 'supporting copy must remain in sentence case');
+assert.match(portal, /Document library/, 'application details should use one document library');
+assert.match(portal, /otherApplicationDocuments/, 'application details should support multiple other documents');
+assert.match(portal, /openDisbursalUpload/, 'staff should have a disbursal document upload action');
+assert.match(portal, /Waiting for Customer/, 'request status options should match the backend');
+assert.match(api, /Only staff can review documents/, 'staff document review must be authorized');
+assert.match(api, /view.*inline.*attachment/, 'document view links should render files inline');

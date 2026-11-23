@@ -70,7 +70,7 @@ def check_page(path: str) -> list[str]:
     if re.search(r"\{\{[A-Z_]+\}\}", text):
         problems.append("unresolved build token")
 
-    if '<main id="main">' not in text or "</main>" not in text:
+    if not re.search(r'<main\b(?=[^>]*\bid="main")', text) or "</main>" not in text:
         problems.append("missing main landmark")
 
     parser = PageParser()
@@ -100,7 +100,7 @@ def check_page(path: str) -> list[str]:
         target = parsed.path
         if not target:
             continue
-        candidate = os.path.normpath(os.path.join(ROOT, target))
+        candidate = os.path.normpath(os.path.join(ROOT, target.lstrip("/")))
         if not os.path.exists(candidate) and target.startswith(("/css/", "/js/")):
             # `public/` mirrors the GoDaddy `public_html/` root.
             candidate = os.path.normpath(os.path.join(ROOT, "public", target.lstrip("/")))
@@ -127,7 +127,7 @@ def main() -> int:
     expected = {
         "index.html", "about.html", "loans.html", "personal-loan.html", "business-loan.html",
         "home-loan.html", "mortgage-loan.html", "car-loan.html", "education-loan.html",
-        "industrial-loan.html", "agriculture-loan.html", "emi-calculator.html", "contact.html", "apply.html",
+        "industrial-loan.html", "agriculture-loan.html", "emi-calculator.html", "contact.html", "enquiry.html", "apply.html", "insurance-enquiry.html", "insurance-application.html",
         "careers.html", "book-a-call.html", "privacy-policy.html", "terms-conditions.html",
         "disclaimer.html", "fees.html", "thank-you.html", "404.html",
     }

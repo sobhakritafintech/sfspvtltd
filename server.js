@@ -1,9 +1,30 @@
 const http = require("node:http");
+const crypto = require("node:crypto");
+const logger = require("./logger");
 const fs = require("node:fs");
 const path = require("node:path");
+
+// Load a local .env file without a third-party dependency. Real process environment
+// variables always win; .env is ignored by Git and must never be committed.
+(function loadLocalEnv() {
+  const envPath = path.join(__dirname, ".env");
+  if (!fs.existsSync(envPath)) return;
+  for (const rawLine of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const match = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+    if (!match || Object.prototype.hasOwnProperty.call(process.env, match[1])) continue;
+    let value = match[2].trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+    process.env[match[1]] = value;
+  }
+})();
+
 const nodemailer = require("nodemailer");
+const mysql = require("mysql2/promise");
 const zlib = require("node:zlib");
 const CONFIG = require("./config");
+const nodeApi = require("./node-api");
 
 const ROOT = __dirname;
 const PORT = process.env.PORT || 3000;
@@ -76,7 +97,7 @@ const LOGO_PNG_PATH = path.join(ROOT, "assets", "img", "logo-mark.png");
 // watermark survive Outlook's Word rendering engine, which ignores CSS opacity.
 const WATERMARK_PNG_PATH = path.join(ROOT, "assets", "img", "logo-watermark.png");
 
-// CID inline attachment for logo — the ONLY method that works reliably in Gmail, Outlook, Apple Mail, and all major clients.
+// CID inline attachment for logo â€” the ONLY method that works reliably in Gmail, Outlook, Apple Mail, and all major clients.
 // Gmail blocks base64 data URIs in <img src>; external URLs require the domain to be reachable at send time.
 // CID attachments embed the image directly in the email MIME payload and are universally supported.
 const LOGO_CID = "sobhakrita-logo@sfspvtltd";
@@ -169,7 +190,7 @@ function renderBrandedEmail({ title, intro, introHtml, details, submittedAt, cus
     return "<tr><td style=\"" + border + "padding:11px 14px;color:#52635d;font-size:13px;width:34%;vertical-align:top;background:transparent\"><strong>" + escapeEmailHtml(label) + "</strong></td><td style=\"" + border + "padding:11px 14px;color:#1b2b26;font-size:13px;line-height:1.55;word-break:break-word;background:transparent\">" + escapeEmailHtml(value) + "</td></tr>";
   }).join("");
 
-  // Use CID inline attachment reference — this is the ONLY method supported by Gmail, Outlook, Apple Mail simultaneously.
+  // Use CID inline attachment reference â€” this is the ONLY method supported by Gmail, Outlook, Apple Mail simultaneously.
   // The actual logo file is passed as an inline attachment by sendConfiguredEmail() automatically.
   // If the file is missing on disk we fall back to the hosted URL so the header never renders a broken image.
   const logoSrc = hasInlineAsset(LOGO_PNG_PATH) ? "cid:" + LOGO_CID : CONFIG.emailBrand.logoUrl;
@@ -187,12 +208,12 @@ function renderBrandedEmail({ title, intro, introHtml, details, submittedAt, cus
     : "";
 
   const contactsHtml = contactBlock
-    ? "<div style=\"margin:20px 0 10px 0;padding:16px 18px;background:#f7faf8;border:1px solid #dfe8e3;border-radius:8px;\"><div style=\"font-size:14px;font-weight:700;color:#1b2b26;margin-bottom:8px;\">Questions or Need Immediate Assistance?</div><div style=\"font-size:13px;line-height:1.75;color:#41534c;\">In the meantime, feel free to reach our team directly:<br>&#128222; <strong>Phone:</strong> <a href=\"tel:+918886633118\" style=\"color:" + accent + ";text-decoration:none;\">+91 88866 33118</a> / <a href=\"tel:+918886633119\" style=\"color:" + accent + ";text-decoration:none;\">+91 88866 33119</a><br>&#128172; <strong>WhatsApp:</strong> <a href=\"https://wa.me/918886633118\" style=\"color:" + accent + ";text-decoration:none;\">+91 88866 33118</a><br>&#9993; <strong>Email:</strong> <a href=\"mailto:" + escapeEmailHtml(contactBlock.email || CONFIG.contactEmail) + "\" style=\"color:" + accent + ";text-decoration:none;\">" + escapeEmailHtml(contactBlock.email || CONFIG.contactEmail) + "</a><br>&#128205; <strong>Office Address:</strong> #20-90B/1, Naidu Buildings, Behind Dominos, Mittoor, Chittoor, Andhra Pradesh, 517001<br>&#128344; <strong>Business Hours:</strong> Monday – Saturday: 9:00 AM – 6:00 PM IST (Closed Sundays & Public Holidays)<br>&#127760; <strong>Website:</strong> <a href=\"https://www.sobhakritafintech.com\" style=\"color:" + accent + ";text-decoration:none;\">www.sobhakritafintech.com</a></div></div>"
+    ? "<div style=\"margin:20px 0 10px 0;padding:16px 18px;background:#f7faf8;border:1px solid #dfe8e3;border-radius:8px;\"><div style=\"font-size:14px;font-weight:700;color:#1b2b26;margin-bottom:8px;\">Questions or Need Immediate Assistance?</div><div style=\"font-size:13px;line-height:1.75;color:#41534c;\">In the meantime, feel free to reach our team directly:<br>&#128222; <strong>Phone:</strong> <a href=\"tel:+918886633118\" style=\"color:" + accent + ";text-decoration:none;\">+91 88866 33118</a> / <a href=\"tel:+918886633119\" style=\"color:" + accent + ";text-decoration:none;\">+91 88866 33119</a><br>&#128172; <strong>WhatsApp:</strong> <a href=\"https://wa.me/918886633118\" style=\"color:" + accent + ";text-decoration:none;\">+91 88866 33118</a><br>&#9993; <strong>Email:</strong> <a href=\"mailto:" + escapeEmailHtml(contactBlock.email || CONFIG.contactEmail) + "\" style=\"color:" + accent + ";text-decoration:none;\">" + escapeEmailHtml(contactBlock.email || CONFIG.contactEmail) + "</a><br>&#128205; <strong>Office Address:</strong> #20-90B/1, Naidu Buildings, Behind Dominos, Mittoor, Chittoor, Andhra Pradesh, 517001<br>&#128344; <strong>Business Hours:</strong> Monday â€“ Saturday: 9:00 AM â€“ 6:00 PM IST (Closed Sundays & Public Holidays)<br>&#127760; <strong>Website:</strong> <a href=\"https://www.sobhakritafintech.com\" style=\"color:" + accent + ";text-decoration:none;\">www.sobhakritafintech.com</a></div></div>"
     : "";
 
   const footerText = footerNote || (isCustomerCopy
-    ? "Submitted on " + escapeEmailHtml(submittedAt) + " · Sobhakrita Fintech Solutions Private Limited · Chittoor, Andhra Pradesh. This is an automated acknowledgement."
-    : "Received " + escapeEmailHtml(submittedAt) + " · This message contains information submitted through the Sobhakrita website.");
+    ? "Submitted on " + escapeEmailHtml(submittedAt) + " Â· Sobhakrita Fintech Solutions Private Limited Â· Chittoor, Andhra Pradesh. This is an automated acknowledgement."
+    : "Received " + escapeEmailHtml(submittedAt) + " Â· This message contains information submitted through the Sobhakrita website.");
 
   // Watermark: painted as the *background* of the submitted-details card, so the detail rows sit on
   // top of the faint emblem (the intended look). No positioning/negative margins are involved, so a
@@ -251,19 +272,19 @@ async function sendCustomerConfirmationEmail({ to, name, formType, details, subm
     ? "Careers Application Submitted"
     : "Enquiry Submitted to Sobhakrita";
   const subject = isCareers
-    ? "Application received | Sobhakrita Careers — " + (name || "Candidate")
+    ? "Application received | Sobhakrita Careers â€” " + (name || "Candidate")
     : "We received your enquiry | Sobhakrita Fintech Solutions";
   const intro = isCareers
-    ? "Thank you for your interest in Sobhakrita. Our hiring team will review your details and contact within 5–7 working days if your application is shortlisted. For any future queries, write to hr@sobhakrita.com."
+    ? "Thank you for your interest in Sobhakrita. Our hiring team will review your details and contact within 5â€“7 working days if your application is shortlisted. For any future queries, write to hr@sobhakrita.com."
     : "Your enquiry with following details are submitted to Sobhakrita, we will review your request and get back to you with SLA and in meantime give contacts for them to reach for any other queries.";
   // Trusted, server-authored HTML for the HTML part only (plain text above is used for the text part).
   const introHtml = isCareers
-    ? "Thank you for your interest in Sobhakrita. Our hiring team will review your details and contact within 5–7 working days if your application is shortlisted. For any future queries, write to <a href=\"mailto:hr@sobhakrita.com\" style=\"color:" + CONFIG.emailBrand.accent + ";text-decoration:underline\">hr@sobhakrita.com</a>."
+    ? "Thank you for your interest in Sobhakrita. Our hiring team will review your details and contact within 5â€“7 working days if your application is shortlisted. For any future queries, write to <a href=\"mailto:hr@sobhakrita.com\" style=\"color:" + CONFIG.emailBrand.accent + ";text-decoration:underline\">hr@sobhakrita.com</a>."
     : null;
   const customerGreeting = "Dear " + (name || "Customer") + ",";
   const slaText = (CONFIG.customerAutoReply && CONFIG.customerAutoReply.sla && CONFIG.customerAutoReply.sla[formType]) ||
     (CONFIG.customerAutoReply && CONFIG.customerAutoReply.sla && CONFIG.customerAutoReply.sla.default) ||
-    "Our team will review your enquiry and get back to you within 24 business hours (Monday – Saturday, 9:00 AM – 6:00 PM IST).";
+    "Our team will review your enquiry and get back to you within 24 business hours (Monday â€“ Saturday, 9:00 AM â€“ 6:00 PM IST).";
   const contactInfo = (CONFIG.customerAutoReply && CONFIG.customerAutoReply.contacts) || {};
   const supportEmail = isCareers ? (contactInfo.hrEmail || "hr@sobhakrita.com") : (contactInfo.email || CONFIG.contactEmail);
 
@@ -528,6 +549,67 @@ function parseResumeAttachment(rawAttachment) {
   };
 }
 
+
+let dbPool = null;
+function getDbPool() {
+  if (dbPool) return dbPool;
+  const required = ["DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD"];
+  if (required.some((key) => !String(process.env[key] || "").trim())) {
+    const error = new Error("MySQL database is not configured.");
+    error.code = "DATABASE_NOT_CONFIGURED";
+    throw error;
+  }
+  dbPool = mysql.createPool({
+    host: process.env.DB_HOST, database: process.env.DB_NAME, user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD, port: Number(process.env.DB_PORT || 3306),
+    waitForConnections: true, connectionLimit: 5, queueLimit: 0,
+    charset: "utf8mb4", timezone: "+00:00", decimalNumbers: true
+  });
+  return dbPool;
+}
+async function persistWebsiteSubmission(payload) {
+  const fields = payload.fields || {};
+  const formType = cleanText(payload.formType, 40);
+  if (formType === "application" || formType === "insuranceApplication") {
+    const error = new Error("Please sign in through the customer portal before submitting an application.");
+    error.code = "LOGIN_REQUIRED";
+    throw error;
+  }
+  const pool = getDbPool();
+  const type = formType === "enquiry" ? "loan_enquiry" : formType === "insuranceEnquiry" ? "insurance_enquiry" : formType === "application" ? "loan" : formType === "insuranceApplication" ? "insurance" : "other";
+  const pick = (...keys) => { for (const key of keys) if (fields[key] != null && String(fields[key]).trim()) return String(fields[key]).trim(); return ""; };
+  const name = cleanText(pick("name", "fullName", "customerName", "applicantName"), 120);
+  const phone = pick("phone", "mobile", "mobileNumber", "contactNumber").replace(/\D/g, "");
+  const email = cleanText(pick("email", "emailAddress"), 190) || null;
+  if (!name || phone.length < 10 || phone.length > 15) throw new Error("Please provide a name and valid mobile number.");
+  await pool.execute("INSERT INTO website_submissions(submission_type,customer_name,phone,email,payload_json) VALUES(?,?,?,?,?)", [type, name, phone, email, JSON.stringify(fields)]);
+  return { applicationNumber: null, status: null, persisted: true };
+}
+
+async function handleApplicationStatus(req, res) {
+  let payload;
+  try { payload = await readJsonBody(req, 16 * 1024); }
+  catch { return sendJson(res, 400, { ok: false, error: "Please provide a valid application reference and mobile number." }); }
+  const applicationNumber = cleanText(payload.applicationNumber, 32).toUpperCase();
+  const phone = cleanText(payload.phone, 40);
+  const digits = phone.replace(/\D/g, "");
+  if (!applicationNumber) return sendJson(res, 422, { ok: false, error: "Please enter your application reference number." });
+  if (digits.length < 10 || digits.length > 15) return sendJson(res, 422, { ok: false, error: "Please enter the mobile number registered with the application." });
+  if (!/^(SFSL|SFSI)\d{8,}$/.test(applicationNumber)) {
+    return sendJson(res, 404, { ok: false, error: "I couldn't find an application with that reference. Please check the number and try again." });
+  }
+  try {
+    const pool = getDbPool();
+    const [rows] = await pool.execute("SELECT reference_number,application_type,status,updated_at FROM applications WHERE reference_number=? AND phone=? LIMIT 1", [applicationNumber, digits]);
+    const result = rows[0];
+    if (!result) return sendJson(res, 404, { ok: false, error: "I couldn't verify that reference and mobile number. Please check both details and try again." });
+    return sendJson(res, 200, { ok: true, found: true, applicationType: result.application_type, applicationNumber: result.reference_number, status: result.status, updatedAt: result.updated_at });
+  } catch (error) {
+    console.error("[database] Application status lookup failed:", error.message);
+    return sendJson(res, error.code === "DATABASE_NOT_CONFIGURED" ? 503 : 502, { ok: false, error: error.code === "DATABASE_NOT_CONFIGURED" ? "The database is not configured yet. Please contact our team." : "The status service is temporarily unavailable. Please try again later." });
+  }
+}
+
 async function handleFormSubmission(req, res) {
   let payload;
   try {
@@ -541,6 +623,9 @@ async function handleFormSubmission(req, res) {
   }
 
   const formType = cleanText(payload.formType, 40);
+  if (formType === "application" || formType === "insuranceApplication") {
+    return nodeApi.submitApplication(req, res, payload);
+  }
   const template = Object.prototype.hasOwnProperty.call(CONFIG.formEmails, formType)
     ? CONFIG.formEmails[formType]
     : null;
@@ -574,6 +659,25 @@ async function handleFormSubmission(req, res) {
     if (resumeAttachment) fields.resume_file = resumeAttachment.filename;
   } catch (error) {
     return sendJson(res, 422, { ok: false, error: error.message });
+  }
+
+  let databaseResult;
+  try {
+    databaseResult = await persistWebsiteSubmission({ formType, fields });
+  } catch (error) {
+    logger.error("forms.persistence.failed", {
+      requestId: req.requestId, route: "/api/forms/submit",
+      code: error.code, message: error.message, stack: error.stack
+    });
+    return sendJson(res, error.code === "LOGIN_REQUIRED" ? 401 : error.code === "DATABASE_NOT_CONFIGURED" ? 503 : 502, {
+      ok: false,
+      code: error.code === "LOGIN_REQUIRED" ? "LOGIN_REQUIRED" : undefined,
+      error: error.code === "LOGIN_REQUIRED"
+        ? "Please sign in or create a customer account at /login.html before submitting an application."
+        : error.code === "DATABASE_NOT_CONFIGURED"
+          ? "Online submissions are unavailable until the database is configured. Please contact us by phone or email."
+          : "We could not securely save your request. No success has been recorded. Please try again later."
+    });
   }
 
   const submittedAt = new Date().toISOString();
@@ -616,10 +720,17 @@ async function handleFormSubmission(req, res) {
       }
     }
 
-    return sendJson(res, 200, { ok: true, emailSent: true });
+    return sendJson(res, 200, {
+      ok: true, persisted: true, emailSent: true,
+      applicationNumber: databaseResult.applicationNumber || null
+    });
   } catch (error) {
-    console.error("Website form email failed:", error.message);
-    return sendJson(res, 502, { ok: false, error: "We could not submit your request. Please try again or contact us by phone or email." });
+    console.error("Website form email failed after database persistence:", error.message);
+    return sendJson(res, 200, {
+      ok: true, persisted: true, emailSent: false,
+      applicationNumber: databaseResult.applicationNumber || null,
+      notice: "Your request was saved, but email notification could not be sent."
+    });
   }
 }
 
@@ -793,9 +904,20 @@ async function handleChatLead(req, res) {
   }
 
   try {
+    const pool = getDbPool();
+    await pool.execute("INSERT INTO website_submissions(submission_type,customer_name,phone,email,payload_json) VALUES('chat-lead',?,?,?,?)", [lead.name, lead.phone.replace(/\D/g, ""), lead.email || null, JSON.stringify({ language: lead.language, question: lead.question, transcript: lead.transcript, page: lead.page })]);
+  } catch (error) {
+    console.error("Chat lead database persistence failed:", error.message);
+    return sendJson(res, error.code === "DATABASE_NOT_CONFIGURED" ? 503 : 502, { ok: false, error: "We could not securely save your query right now. Please try again later." });
+  }
+
+  try {
     await saveLead(lead);
   } catch (error) {
-    console.error("Could not save chat lead:", error);
+    logger.error("chat.lead.file_save_failed", {
+      requestId: req.requestId, route: "/api/chat/lead",
+      code: error && error.code, message: error && error.message, stack: error && error.stack
+    });
     return sendJson(res, 500, { ok: false, error: "Could not save your query. Please try again." });
   }
 
@@ -932,13 +1054,13 @@ function chatSystemPrompt(language) {
     "Questions about Sobhi's identity, Sobhakrita's company profile, services, vision or mission are relevant and should be answered from the supplied context. If the CUSTOMER QUESTION is unrelated to Sobhakrita, loans, eligibility, documents, fees, EMI, applying, or contacting the team, reply with exactly [OFF_TOPIC] and nothing else.",
     "If the context contains general or partial eligibility or document information, share what is available and explain briefly that the partner lender confirms the final criteria. Do not claim information is missing when relevant context is present.",
     "Sound like a helpful, experienced customer-support person having a normal conversation. Be warm, clear and matter-of-fact; do not sound like a brochure, advertisement, scripted chatbot or formal report.",
-    "Answer the exact question first. Do not force an introduction, summary, heading, emoji, disclaimer or closing sentence into every reply. Use a short paragraph for simple questions. Use short labels and bullets only when they make a longer answer easier to scan, such as a checklist or step-by-step process.",
-    "Keep simple answers to 1–3 sentences. For lists, include only relevant items and use compact bullets. Avoid repeating the question, generic openings such as 'Here is a quick guide', filler such as 'I'd be happy to help', repetitive closings, sales pitches and unnecessary follow-up questions.",
+    "Answer the exact question first. Use polished conversation design: short paragraph for simple questions; clear short headings and compact bullet lists for document checklists, eligibility factors and multi-step processes; a prominent first-line result plus a compact breakdown for EMI calculations; concise status summaries for tracking; and numbered steps for application journeys. Use bold emphasis sparingly for important labels or figures.",
+    "Keep simple answers to 1â€“3 sentences. For lists, include only relevant items and use compact bullets. Avoid repeating the question, generic openings such as 'Here is a quick guide', filler such as 'I'd be happy to help', repetitive closings, sales pitches and unnecessary follow-up questions.",
     "For broad requests such as 'documents', give a concise overview by relevant loan category when the supplied context supports it. Clearly distinguish common documents from lender- or product-specific requirements; do not present assumptions as confirmed requirements.",
-    "Use plain text only because the chat display does not render Markdown. Do not use Markdown heading markers, bold markers or tables. Avoid decorative emoji.",
+    "The chat supports readable formatting. You may use **bold** for short labels and key figures, simple bullet lists, and numbered steps. Do not use Markdown tables, large heading blocks, decorative separators or excessive emoji. Keep formatting mobile-friendly and never decorate a one-sentence answer unnecessarily.",
     "Always reply in " + language + ", even if the context is in English.",
     "Do not mention that you are an AI, that you use a context, or that you cannot browse. Do not give legal or financial advice. For final terms, ask the customer to confirm with the lender.",
-    "Write the answer in your own words and do not add source labels. When useful, refer to a full page link such as https://www.sobhakritafintech.com/apply.html or https://www.sobhakritafintech.com/book-a-call.html."
+    "Write the answer in your own words and do not add source labels. When useful, refer to a full page link such as https://www.sobhakritafintech.com/enquiry.html or https://www.sobhakritafintech.com/book-a-call.html."
   ].join(" ");
 }
 
@@ -1427,49 +1549,165 @@ function preferredEncoding(req) {
   return "";
 }
 
+function runRoute(route, handler, req, res) {
+  try {
+    return Promise.resolve(handler(req, res)).catch((error) => {
+      logger.error("http.route.failed", {
+        requestId: logger.requestId(req), route, method: req.method,
+        code: error && error.code, message: error && error.message, stack: error && error.stack
+      });
+      if (!res.headersSent) sendJson(res, 500, {
+        ok: false, error: "The service could not complete your request. Please try again later.",
+        requestId: logger.requestId(req)
+      });
+      else res.destroy(error);
+    });
+  } catch (error) {
+    logger.error("http.route.failed", {
+      requestId: logger.requestId(req), route, method: req.method,
+      code: error && error.code, message: error && error.message, stack: error && error.stack
+    });
+    if (!res.headersSent) sendJson(res, 500, {
+      ok: false, error: "The service could not complete your request. Please try again later.",
+      requestId: logger.requestId(req)
+    });
+  }
+}
+
 const server = http.createServer((req, res) => {
+  const suppliedId = String(req.headers["x-request-id"] || "");
+  req.requestId = /^[a-zA-Z0-9._-]{8,100}$/.test(suppliedId) ? suppliedId : crypto.randomUUID();
+  res.setHeader("X-Request-ID", req.requestId);
+  const requestStartedAt = Date.now();
+  let requestPath = "/unknown";
+  try { requestPath = new URL(req.url, "http://localhost").pathname; } catch (_) { /* handled below */ }
+  const isApiRequest = requestPath.startsWith("/api/");
+  if (isApiRequest) logger.info("http.request.started", {
+    requestId: req.requestId, method: req.method, route: requestPath
+  });
+  res.once("finish", () => {
+    if (isApiRequest) {
+      const fields = {
+        requestId: req.requestId, method: req.method, route: requestPath,
+        statusCode: res.statusCode, durationMs: Date.now() - requestStartedAt
+      };
+      if (res.statusCode >= 500) logger.error("http.request.completed", fields);
+      else if (res.statusCode >= 400) logger.warn("http.request.completed", fields);
+      else logger.info("http.request.completed", fields);
+    }
+  });
+  res.once("close", () => {
+    if (!res.writableFinished && isApiRequest) logger.warn("http.request.connection_closed", {
+      requestId: req.requestId, method: req.method, route: requestPath,
+      durationMs: Date.now() - requestStartedAt
+    });
+  });
+
   let url;
   try {
     url = new URL(req.url, "http://localhost");
-  } catch {
+  } catch (error) {
+    logger.warn("http.request.invalid_url", { requestId: req.requestId, message: error.message });
     res.writeHead(400);
     return res.end("Bad Request");
   }
 
+  // Employee HR Document Library must be dispatched to node-api.js explicitly.
+  // Keep this route ahead of the generic API/static fallback so it cannot become
+  // a website-level 404 when the employee portal requests the library endpoint.
+  if (url.pathname === "/api/employee-hr-documents") {
+    logger.debug("server.route.dispatch", { requestId: req.requestId, route: url.pathname, target: "node-api.employee-hr-documents" });
+    return nodeApi.handle(req, res, url);
+  }
+
+  if (["/api/auth", "/api/me", "/api/portal", "/api/documents", "/api/profile-photo", "/api/health/database"].includes(url.pathname)) {
+    return nodeApi.handle(req, res, url);
+  }
+
   if (url.pathname === "/api/chat/transcribe") {
     if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method Not Allowed" });
-    return handleChatTranscribe(req, res);
+    return runRoute(url.pathname, handleChatTranscribe, req, res);
   }
 
   if (url.pathname === "/api/chat/analyze-file") {
     if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method Not Allowed" });
-    return handleChatFile(req, res);
+    return runRoute(url.pathname, handleChatFile, req, res);
   }
 
   if (url.pathname === "/api/chat/speak") {
     if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method Not Allowed" });
-    return handleChatSpeak(req, res);
+    return runRoute(url.pathname, handleChatSpeak, req, res);
   }
 
   if (url.pathname === "/api/chat/ask") {
     if (req.method !== "POST") {
       return sendJson(res, 405, { ok: false, error: "Method Not Allowed" });
     }
-    return handleChatAsk(req, res);
+    return runRoute(url.pathname, handleChatAsk, req, res);
   }
 
   if (url.pathname === "/api/chat/lead") {
     if (req.method !== "POST") {
       return sendJson(res, 405, { ok: false, error: "Method Not Allowed" });
     }
-    return handleChatLead(req, res);
+    return runRoute(url.pathname, handleChatLead, req, res);
+  }
+
+  if (url.pathname === "/api/banners") {
+    // Build the image manifest from the live filesystem on every request.
+    // This removes the need to run scripts/setup-banners.js after image changes.
+    const configPath = path.join(ROOT, "public", "config", "special-days.config.json");
+    const bannersRoot = path.join(ROOT, "public", "banners");
+    try {
+      const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+      const folders = [{ folder: "updates", images: [] }];
+      for (const day of Array.isArray(config.specialDays) ? config.specialDays : []) {
+        const candidates = [String(day.folder || day.slug || ""), ...(Array.isArray(day.aliases) ? day.aliases.map(String) : [])];
+        for (const folder of candidates) {
+          if (/^[a-z0-9-]+$/.test(folder) && !folders.some((item) => item.folder === folder)) {
+            folders.push({ folder, images: [] });
+          }
+        }
+      }
+      const allowed = new Set([".webp", ".png", ".jpg", ".jpeg"]);
+      for (const item of folders) {
+        const dir = path.join(bannersRoot, item.folder);
+        let files = [];
+        try { files = fs.readdirSync(dir, { withFileTypes: true }); } catch (err) {
+          if (err.code !== "ENOENT") throw err;
+        }
+        item.images = files
+          .filter((entry) => {
+            if (!entry.isFile()) return false;
+            const name = entry.name;
+            return !!name && !name.startsWith(".") && !/[\\/\0]/.test(name) &&
+              allowed.has(path.extname(name).toLowerCase());
+          })
+          .map((entry) => "banners/" + item.folder + "/" + entry.name)
+          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+      }
+      res.setHeader("Cache-Control", "no-store");
+      sendJson(res, 200, { generatedAt: new Date().toISOString(), folders });
+    } catch (err) {
+      logger.error("banners.manifest.failed", {
+        requestId: req.requestId, route: url.pathname,
+        code: err.code, message: err.message, stack: err.stack
+      });
+      sendJson(res, 500, { ok: false, error: "Unable to scan banner folders" });
+    }
+    return;
+  }
+
+  if (url.pathname === "/api/applications/status") {
+    if (req.method !== "POST") return sendJson(res, 405, { ok: false, error: "Method Not Allowed" });
+    return runRoute(url.pathname, handleApplicationStatus, req, res);
   }
 
   if (url.pathname === "/api/forms/submit") {
     if (req.method !== "POST") {
       return sendJson(res, 405, { ok: false, error: "Method Not Allowed" });
     }
-    return handleFormSubmission(req, res);
+    return runRoute(url.pathname, handleFormSubmission, req, res);
   }
 
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -1486,6 +1724,12 @@ const server = http.createServer((req, res) => {
   }
 
   if (pathname === "/") pathname = "/index.html";
+
+  // Never expose environment files, Git metadata, or PHP source through the Node static server.
+  if (pathname.split("/").some((part) => part.startsWith(".")) || /\.php$/i.test(pathname) || pathname.startsWith("/private-storage/") || pathname.startsWith("/node_modules/") || pathname.startsWith("/tests/")) {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+    return res.end("Not Found");
+  }
 
   // `/index.html/` (or any `page.html/` URL) breaks every relative asset path.
   // Redirect to the canonical file URL, keeping the query string.
@@ -1507,9 +1751,8 @@ const server = http.createServer((req, res) => {
   let filePath = resolveInside(ROOT, pathname);
 
   if (
-    filePath &&
-    !fs.existsSync(filePath) &&
-    (pathname.startsWith("/css/") || pathname.startsWith("/js/"))
+    filePath && !fs.existsSync(filePath) &&
+    (pathname.startsWith("/css/") || pathname.startsWith("/js/") || pathname.startsWith("/config/") || pathname.startsWith("/banners/") || pathname === "/banner.html")
   ) {
     filePath = resolveInside(PUBLIC_ROOT, pathname) || filePath;
   }
@@ -1524,10 +1767,10 @@ const server = http.createServer((req, res) => {
       res.writeHead(404, {
         "Content-Type": "text/html; charset=utf-8"
       });
-      return res.end(
-        "<!doctype html><html><body><h1>404 - Page not found</h1>" +
-        '<p><a href="/">Return home</a></p></body></html>'
-      );
+      const notFoundPage = path.join(ROOT, "404.html");
+      return fs.readFile(notFoundPage, (pageError, page) => {
+        res.end(!pageError ? page : "<!doctype html><html lang=\"en\"><body><h1>Page not found</h1><p><a href=\"/\">Go to home</a></p></body></html>");
+      });
     }
 
     const extension = path.extname(filePath).toLowerCase();
@@ -1581,6 +1824,11 @@ const server = http.createServer((req, res) => {
 
 if (require.main === module) {
   server.listen(PORT, () => {
+    logger.info("server.started", { port: PORT, nodeEnv: process.env.NODE_ENV || "development" });
+    // Run offboarding due-date and 24-hour credential cleanup checks at startup and every five minutes.
+    nodeApi.processEmployeeOffboarding().catch(error => logger.error("employee.offboarding.runner.failed", { error: error.message }));
+    const offboardingTimer = setInterval(() => nodeApi.processEmployeeOffboarding().catch(error => logger.error("employee.offboarding.runner.failed", { error: error.message })), 5 * 60 * 1000);
+    offboardingTimer.unref();
     console.log(`Sobha Krita website: http://localhost:${PORT}`);
     console.log("Press Ctrl+C to stop.");
   });

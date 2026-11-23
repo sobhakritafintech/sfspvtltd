@@ -1,0 +1,14 @@
+const fs=require('fs'),path=require('path'),assert=require('assert');const root=path.resolve(__dirname,'..');const api=fs.readFileSync(path.join(root,'node-api.js'),'utf8');const ui=fs.readFileSync(path.join(root,'portal/portal.js'),'utf8');
+assert.match(api,/a==='pending-actions'&&req\.method==='GET'/);
+assert.match(api,/notifyEmployee\(conn,request\.assigned_employee_id,request\.application_id,'application\.document_uploaded'/);
+assert.match(api,/notifyCustomer\(conn,request\.customer_id,request\.application_id,'application\.document_uploaded'/);
+assert.match(api,/sendPortalEmail\(customerContact\.email,`Document requested/);
+assert.match(api,/sendPortalEmail\(employeeContact\.email,`Customer uploaded a document/);
+assert.match(api,/a==='payslip-download'&&req\.method==='GET'/);
+assert.match(api,/makePayslipPdf\(employee,r\)/);
+assert.match(api,/makeZip\(entries\)/);
+assert.match(ui,/\['exit-formalities', 'Exit formalities'\]/);
+assert.match(ui,/data-kyc-reveal/);assert.match(ui,/data-kyc-copy/);
+assert.match(ui,/\['pending-actions', 'Pending actions'\]/);
+assert.match(ui,/comparePayslips/);assert.match(ui,/downloadPayslips/);
+console.log('Reciprocal document notifications, pending actions, KYC controls and payslip export checks passed.');

@@ -1,26 +1,14 @@
-# Dependencies
-node_modules/
-
-# Build output
-dist/
-build/
-
-# Environment variables and secrets
+# Local secrets and runtime data
 .env
 .env.*
-
-# Logs
-*.log
-npm-debug.log*
-
-# Generated email preview
-tools/preview-email.html
-
-# Chat data (leads are personal data; FAQ knowledge files are shipped)
-data/*
-!data/chat-faqs.txt
-!data/chat-faqs.*.txt
-
-# OS files
+!.env.example
+node_modules/
 .DS_Store
 Thumbs.db
+*.log
+*.sql.bak
+*.dump
+data/chat-leads.jsonl
+private-storage/*
+!private-storage/.gitkeep
+uploads/

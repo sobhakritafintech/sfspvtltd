@@ -59,7 +59,8 @@
     recordingStartedAt: 0,
     voiceSubmitRequested: false,
     recordingStatus: null,
-    recordingRequestId: 0
+    recordingRequestId: 0,
+    applicationStatusFlow: null
   };
 
   var LANGUAGES = [
@@ -564,7 +565,7 @@
     { page: "Eligibility", text: "Indicative personal loan eligibility: age 21 to 60 years at application; salaried with at least 6 months in the current job, or self-employed with at least 2 years in business; minimum net monthly income of ₹15,000, which varies by lender and city; CIBIL score of 700+ preferred, with 650+ considered by select NBFCs; and existing EMIs within 40 to 50 percent of net income. Each partner lender sets its own final policy, and Sobhakrita matches your file to the lender most likely to approve it." },
     { page: "Documents", text: "Commonly requested documents include PAN, Aadhaar or other accepted identity/address proof, recent bank statements, income proof, employment or business proof and a photograph. Salaried applicants may be asked for recent salary slips and employment details. Self-employed applicants may be asked for business proof, ITR and financial records. The exact checklist depends on the loan and partner lender; we will confirm it before you submit documents. Share sensitive documents only through an authorised channel." },
     { page: "EMI", text: "The EMI calculator estimates monthly EMI, total interest and total repayment for home, personal, car, business, education and agriculture loans. EMI depends on the loan amount, interest rate and tenure." },
-    { page: "Apply", text: "You can apply online for a loan, book a free consultation call, speak with our team on +91 88866 33119, or email services@sobhakrita.com for personalised assistance." },
+    { page: "Apply", text: "You can apply online for a loan at enquiry.html or submit a separate insurance enquiry at insurance-enquiry.html. Loan and insurance enquiries use separate forms. Formal applications can be submitted securely after signing in to the customer portal. You can also book a free consultation call, speak with our team on +91 88866 33119, or email services@sobhakrita.com for personalised assistance." },
     { page: "Service area", text: "Our office is in Chittoor, Andhra Pradesh. We regularly serve Chittoor, Tirupati, Madanapalle, Punganur, Palamaner, Kuppam, Nellore and nearby towns. Several partner lenders can process applications across India." }
   ];
 
@@ -572,7 +573,7 @@
     "index.html", "about.html", "loans.html", "personal-loan.html", "business-loan.html",
     "home-loan.html", "mortgage-loan.html", "car-loan.html", "education-loan.html",
     "agriculture-loan.html", "industrial-loan.html", "emi-calculator.html", "fees.html",
-    "apply.html", "book-a-call.html", "contact.html", "insurance-services.html",
+    "enquiry.html", "insurance-enquiry.html", "book-a-call.html", "contact.html", "insurance-services.html",
     "careers.html", "privacy-policy.html", "terms-conditions.html", "disclaimer.html"
   ];
 
@@ -735,12 +736,15 @@
   }
 
   function linkify(text) {
-    text = String(text || "")
-      .replace(/\*\*(.*?)\*\*/g, "$1")
-      .replace(/`([^`]+)`/g, "$1")
-      .replace(/^\s*#{1,6}\s+/gm, "")
+    var emphasis = [];
+    text = String(text || "").replace(/^\s*#{1,6}\s+(.+)$/gm, "**$1**")
+      .replace(/\*\*(.*?)\*\*/g, function (_, value) {
+        var token = "\u0001B" + emphasis.length + "\u0001";
+        emphasis.push(value);
+        return token;
+      }).replace(/`([^`]+)`/g, "$1")
       .replace(/^\s*[-*+]\s+/gm, "• ")
-      .replace(/^\s*\d+[.)]\s+/gm, "• ")
+      .replace(/^\s*(\d+)[.)]\s+/gm, "$1. ")
       .replace(/^\s*---+\s*$/gm, "")
       .trim();
 
@@ -801,6 +805,9 @@
       var label = link.label || linkLabel(link.url, link.url);
       return '<a href="' + escapeHtml(link.url) + '" title="' + escapeHtml(link.url) +
         '" target="_blank" rel="noopener">' + escapeHtml(label) + "</a>";
+    });
+    html = html.replace(/\u0001B(\d+)\u0001/g, function (_, index) {
+      return '<strong>' + escapeHtml(emphasis[Number(index)] || '') + '</strong>';
     });
     return html.replace(/\n/g, "<br>");
   }
@@ -1023,7 +1030,7 @@
     var ctas = [
       { label: copy("call"), href: "tel:+918886633119" },
       { label: copy("whatsapp"), href: "https://wa.me/918886633119?text=Hi%20Sobhakrita%2C%20I%20would%20like%20to%20know%20more%20about%20a%20loan." },
-      { label: copy("apply"), href: "apply.html" }
+      { label: copy("apply"), href: "enquiry.html" }
     ];
     ctas.forEach(function (item) {
       var link = document.createElement("a");
@@ -2811,6 +2818,37 @@
   }
   if (micBtn) micBtn.addEventListener('click', startVoiceRecording);
 
+  function startApplicationStatusFlow(value) {
+    var refMatch = String(value || "").toUpperCase().match(/\bSFS[LI]\d{8,}\b/);
+    var phoneMatch = String(value || "").match(/(?:\+?\d[\d\s().-]{8,}\d)/);
+    var phone = phoneMatch ? phoneMatch[0].replace(/\D/g, "") : "";
+    state.applicationStatusFlow = { step: refMatch ? (phone.length >= 10 ? "lookup" : "phone") : "reference", applicationNumber: refMatch ? refMatch[0] : "", phone: phone };
+    if (!refMatch) addMessage("assistant", "Of course — I can help check your application status. What is your application reference number (for example, SFSL20260001 or SFSI20260001)?");
+    else if (phone.length < 10) addMessage("assistant", "Thanks. Please enter the mobile number registered with that application so I can verify the record.");
+    else lookupApplicationStatus(state.applicationStatusFlow.applicationNumber, phone);
+  }
+  function lookupApplicationStatus(applicationNumber, phone) {
+    addMessage("assistant", "I’m securely checking that reference and registered mobile number…");
+    fetch("/api/applications/status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ applicationNumber: applicationNumber, phone: phone })
+    }).then(function (response) {
+      return response.json().then(function (body) { return { ok: response.ok, body: body }; });
+    }).then(function (result) {
+      var body = result.body || {};
+      if (result.ok && body.ok && body.found) {
+        addMessage("assistant", "I found your " + (body.applicationType === "insurance" ? "insurance" : "loan") +
+          " application " + body.applicationNumber + ". Current status: " + body.status +
+          (body.updatedAt ? ". Last updated: " + body.updatedAt : "") + ". For help understanding this status, please contact our team.");
+      } else {
+        addMessage("assistant", body.error || "I couldn’t verify that application reference and mobile number. Please check both details or contact our team for help.");
+      }
+    }).catch(function () {
+      addMessage("assistant", "The status service is temporarily unavailable. Please try again later or contact our team for assistance.");
+    }).finally(function () { state.applicationStatusFlow = null; });
+  }
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
@@ -2909,6 +2947,30 @@
 
     if (state.stage === "form") {
       addMessage("assistant", t("formIntro"));
+      return;
+    }
+
+    if (state.applicationStatusFlow) {
+      addMessage("user", value);
+      if (state.applicationStatusFlow.step === "reference") {
+        var ref = value.toUpperCase().match(/\bSFS[LI]\d{8,}\b/);
+        if (!ref) { addMessage("assistant", "That reference doesn’t look right. Please enter the full number starting with SFSL or SFSI."); return; }
+        state.applicationStatusFlow.applicationNumber = ref[0];
+        state.applicationStatusFlow.step = "phone";
+        addMessage("assistant", "Thank you. What mobile number is registered with this application?");
+        return;
+      }
+      if (state.applicationStatusFlow.step === "phone") {
+        var digits = value.replace(/\D/g, "");
+        if (digits.length < 10 || digits.length > 15) { addMessage("assistant", "Please enter a valid registered mobile number (10–15 digits)."); return; }
+        lookupApplicationStatus(state.applicationStatusFlow.applicationNumber, digits);
+        return;
+      }
+    }
+
+    if (/application.*(status|tracking)|(status|tracking).*application|track\s+(my\s+)?(loan|insurance|application)|status\s+of\s+my\s+(loan|insurance)|check.*application.*status/i.test(value)) {
+      addMessage("user", value);
+      startApplicationStatusFlow(value);
       return;
     }
 

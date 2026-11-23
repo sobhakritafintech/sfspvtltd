@@ -1,0 +1,12 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const engine = fs.readFileSync(path.join(root, 'public/js/special-days-engine.js'), 'utf8');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const config = JSON.parse(fs.readFileSync(path.join(root, 'public/config/special-days.config.json'), 'utf8'));
+assert.ok(engine.includes("json('/api/banners')"), 'banner engine uses Node API');
+assert.ok(!engine.includes('.php'), 'banner engine has no PHP fallback');
+assert.ok(server.includes('url.pathname === "/api/banners"'), 'Node server provides dynamic banner manifest');
+assert.ok(Array.isArray(config.specialDays) && config.specialDays.length > 0, 'special-day configuration is populated');
+console.log('All Node.js special-days checks passed.');

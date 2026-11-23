@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var CHAT_SRC = "assets/js/sobhi-chat.js?v=20261117o";
+  var CHAT_SRC = "assets/js/sobhi-chat.js?v=20261118a";
   var loading = false;
   var loaded = false;
   var pendingOpen = false;

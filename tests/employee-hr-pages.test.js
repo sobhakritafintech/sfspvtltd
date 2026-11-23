@@ -1,0 +1,23 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const js = fs.readFileSync(path.join(root, 'portal/portal.js'), 'utf8');
+const node = fs.readFileSync(path.join(root, 'node-api.js'), 'utf8');
+const php = fs.readFileSync(path.join(root, 'api/portal.php'), 'utf8');
+const migration = fs.readFileSync(path.join(root, 'database/migration-employee-payouts.sql'), 'utf8');
+assert.match(js, /if \(view === 'leave'\) return await renderLeave\(content\)/);
+assert.match(js, /if \(view === 'payout'\) return await renderPayout\(content\)/);
+assert.match(js, /My leave requests/);
+assert.match(js, /Payout history/);
+assert.match(node, /a==='leave-requests'/);
+assert.match(php, /\$action==='leave-requests'/);
+assert.match(node, /a==='payouts'/);
+assert.match(php, /\$action==='payouts'/);
+assert.match(migration, /CREATE TABLE IF NOT EXISTS employee_payouts/);
+
+assert.match(js, /portal-leave-confirm-backdrop/, 'leave cancellation should use an in-page confirmation dialog');
+assert.match(js, /Unable to cancel request/, 'leave cancellation errors should be shown in-page');
+assert.doesNotMatch(js, /window\.confirm\('Cancel this pending leave request/, 'leave cancellation must not use a browser confirm dialog');
+console.log('Employee HR pages tests passed.');

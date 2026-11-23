@@ -15,6 +15,13 @@ module.exports = {
     logoUrl: "https://www.sobhakritafintech.com/assets/img/logo-mark.png"
   },
   formEmails: {
+    enquiry: {
+      to: "services@sobhakrita.com",
+      requiredFields: ["loan_type", "loan_amount", "name", "phone", "city", "employment", "consent"],
+      title: "New loan enquiry",
+      subject: "Loan enquiry | {{name}} | {{loan_type}}",
+      body: "A visitor has submitted a loan enquiry through the public website. This is an enquiry only, not a formal loan application or credit bureau authorisation."
+    },
     callback: {
       to: "services@sobhakrita.com",
       requiredFields: ["name", "phone", "loanType", "city", "consent"],
@@ -28,6 +35,20 @@ module.exports = {
       title: "Loan enquiry",
       subject: "Loan enquiry | {{name}} | {{loan_type}}",
       body: "A customer has submitted a loan enquiry. Review the requested loan and applicant details below."
+    },
+    insuranceEnquiry: {
+      to: "services@sobhakrita.com",
+      requiredFields: ["insurance_type", "name", "phone", "city", "consent"],
+      title: "Insurance enquiry",
+      subject: "Insurance enquiry | {{name}} | {{insurance_type}}",
+      body: "A visitor has submitted an insurance enquiry through the public website. This is an enquiry only, not a policy application or insurance quote."
+    },
+    insuranceApplication: {
+      to: "services@sobhakrita.com",
+      requiredFields: ["insurance_type", "name", "phone", "city", "consent"],
+      title: "Insurance enquiry",
+      subject: "Insurance enquiry | {{name}} | {{insurance_type}}",
+      body: "A customer has submitted an insurance enquiry. Review the requested cover and contact details below."
     },
     booking: {
       to: "services@sobhakrita.com",
@@ -56,6 +77,8 @@ module.exports = {
     phone: "Mobile number",
     email: "Email address",
     loanType: "Loan type",
+    insurance_type: "Insurance type",
+    cover_requirement: "Cover or policy requirement",
     amount: "Loan amount",
     loan_amount: "Loan amount needed",
     loan_type: "Loan type",
@@ -86,6 +109,7 @@ module.exports = {
       default: "Our loan advisory team will review your enquiry and get back to you within 24 business hours (Monday – Saturday, 9:00 AM – 6:00 PM IST).",
       careers: "Our Talent Acquisition team will review your application and get back to you within 2 to 3 business days if your profile matches our requirements.",
       booking: "Our advisor will confirm your consultation slot and reach out within 24 business hours.",
+      insuranceApplication: "Our insurance advisory team will review your enquiry and contact you within 24 business hours.",
       callback: "Our advisor will call you back within 24 business hours.",
       contact: "Our team will review your query and respond within 24 business hours."
     },

@@ -58,9 +58,12 @@ foreach ($page in $pages) {
     $slug  = if ($meta.ContainsKey("slug")) { $meta["slug"] } else { $page.BaseName + ".html" }
     $name  = if ($meta.ContainsKey("page")) { $meta["page"] } else { $page.BaseName }
     $robots = if ($meta.ContainsKey("robots")) { $meta["robots"] } else { "index, follow" }
+    $includeFooter = ($meta["nofooter"] -ne "true")
 
     $html = $head.Replace("{{TITLE}}", $title).Replace("{{DESC}}", $desc).Replace("{{SLUG}}", $slug).Replace("{{PAGE}}", $name).Replace("{{ROBOTS}}", $robots)
-    $html += "`r`n" + $header + "`r`n" + $body + "`r`n" + $footer + "`r`n" + $tail + "`r`n"
+    $html += "`r`n" + $header + "`r`n" + $body + "`r`n"
+    if ($includeFooter) { $html += $footer + "`r`n" }
+    $html += $tail + "`r`n"
 
     $outPath = Join-Path $root ($page.BaseName + ".html")
     [System.IO.File]::WriteAllText($outPath, $html, $utf8NoBom)

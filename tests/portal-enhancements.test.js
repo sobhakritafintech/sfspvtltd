@@ -1,0 +1,44 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const portal = fs.readFileSync(path.join(root, 'portal/portal.js'), 'utf8');
+const api = fs.readFileSync(path.join(root, 'node-api.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'portal/portal.css'), 'utf8');
+const migration = fs.readFileSync(path.join(root, 'database/migration-lender-dsa-code.sql'), 'utf8');
+
+assert.match(portal, /\['Personal'/);
+assert.match(portal, /\['My Organisation'/);
+assert.match(portal, /\['My Time'/);
+assert.match(portal, /\['KYC & Security'/);
+assert.match(portal, /\['profile','My Profile'\]/);
+assert.match(portal, /portal-nav-divider/);
+assert.match(portal, /portal-signout-btn[\s\S]*aria-label="Sign out"/);
+assert.match(portal, /location\.replace\(role === 'customer' \? '\/' : '\/login\.html'\)/);
+assert.match(portal, /window\.addEventListener\('pageshow',[\s\S]*api\('\/api\/me'\)/);
+assert.match(portal, /\['lenders', 'Lender Management'\]/);
+assert.match(portal, /async function renderLenderManagement/);
+assert.match(portal, /data-edit-lender/);
+assert.match(portal, /data-toggle-lender/);
+assert.match(portal, /name="dsaCode"/);
+assert.match(portal, /lenders: 'Lender Management'/);
+assert.match(portal, /role==='employee'\?'lead':'customer'/);
+
+assert.match(api, /if\(a==='lender-management'&&req\.method==='GET'\)[\s\S]*?if\(!isAdmin\)fail\(403/);
+assert.match(api, /if\(a==='create-lender'&&req\.method==='POST'\)[\s\S]*?if\(!isAdmin\)fail\(403/);
+assert.match(api, /if\(a==='update-lender'&&req\.method==='POST'\)[\s\S]*?if\(!isAdmin\)fail\(403/);
+assert.match(api, /if\(a==='set-lender-active'&&req\.method==='POST'\)[\s\S]*?if\(!isAdmin\)fail\(403/);
+assert.match(api, /INSERT INTO lenders\(name,dsa_code\) VALUES\(\?,\?\)/);
+assert.match(api, /UPDATE lenders SET name=\?,dsa_code=\? WHERE id=\?/);
+assert.match(api, /uq_lender_dsa_code/);
+assert.match(api, /if\(a==='create-application'&&req\.method==='POST'\)/, 'existing application creation must remain intact');
+assert.match(api, /if\(a==='lenders'&&req\.method==='GET'\)/, 'existing lender lookup must remain intact');
+assert.match(css, /portal-nav-divider/);
+assert.match(css, /portal-top-actions #signOut\.portal-signout-btn/);
+assert.match(migration, /information_schema\.COLUMNS/);
+assert.match(migration, /information_schema\.STATISTICS/);
+assert.match(migration, /ADD UNIQUE KEY uq_lender_dsa_code/);
+assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DROP COLUMN/i);
+
+console.log('Portal navigation, logout, Leads terminology and admin lender management checks passed.');

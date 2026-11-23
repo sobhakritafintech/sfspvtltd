@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const server=fs.readFileSync('server.js','utf8');
+const api=fs.readFileSync('node-api.js','utf8');
+const ui=fs.readFileSync('portal/portal.js','utf8');
+const migration=fs.readFileSync('database/migration-employee-compensation-and-hr-documents.sql','utf8');
+assert.match(server,/url\.pathname === \"\/api\/employee-hr-documents\"[\s\S]*?nodeApi\.handle\(req, res, url\)/,'Main server must explicitly dispatch the HR document route to node-api');
+assert.match(api,/else if\(route===\'\/api\/employee-hr-documents\'\) handled=await employeeHrDocuments\(req,res,url\)/,'Node API must register the HR document handler');
+assert.match(api,/async function employeeHrDocuments\([\s\S]*?employee_hr_documents/,'HR document handler must query the HR document table');
+assert.match(ui,/api\(\'\/api\/employee-hr-documents\'\)/,'Employee Document Library page must call the implemented endpoint');
+assert.match(migration,/CREATE TABLE IF NOT EXISTS employee_hr_documents/,'The required HR document table migration must exist');
+console.log('Employee Document Library route wiring, API handler, UI request and migration checks passed.');

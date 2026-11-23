@@ -1,0 +1,322 @@
+{
+  "settings": {
+    "autoScrollMs": 4500,
+    "transitionMs": 450,
+    "updatesMode": "merge",
+    "showCaptionOverlay": false
+  },
+  "specialDays": [
+    {
+      "date": "01-01",
+      "slug": "new-year",
+      "folder": "new-year",
+      "titleTe": "నూతన సంవత్సర శుభాకాంక్షలు",
+      "titleEn": "Happy New Year",
+      "messageTe": "కొత్త ఆశలు, కొత్త అవకాశాలతో మీ ప్రయాణం విజయవంతం కావాలని కోరుకుంటున్నాము.",
+      "messageEn": "Wishing you a successful journey filled with new hopes and opportunities."
+    },
+    {
+      "date": "01-13",
+      "slug": "bhogi",
+      "folder": "bhogi",
+      "titleTe": "భోగి శుభాకాంక్షలు",
+      "titleEn": "Happy Bhogi",
+      "messageTe": "పాత చింతలను విడిచి కొత్త ఆశలను ఆహ్వానిద్దాం.",
+      "messageEn": "Let us leave old worries behind and welcome new hopes."
+    },
+    {
+      "date": "01-14",
+      "slug": "makara-sankranti",
+      "folder": "makara-sankranti",
+      "titleTe": "మకర సంక్రాంతి శుభాకాంక్షలు",
+      "titleEn": "Happy Makara Sankranti",
+      "messageTe": "పంటల సమృద్ధి, ఆనందం, ఆర్థిక శ్రేయస్సు మీ ఇంట నిండాలి.",
+      "messageEn": "May your home be filled with prosperity, happiness and abundance."
+    },
+    {
+      "date": "01-15",
+      "slug": "kanuma",
+      "folder": "kanuma",
+      "titleTe": "కనుమ శుభాకాంక్షలు",
+      "titleEn": "Happy Kanuma",
+      "messageTe": "రైతులకు, పశుసంపదకు కృతజ్ఞతలు తెలిపే ఈ పండుగ శుభాకాంక్షలు.",
+      "messageEn": "Warm wishes on this festival of gratitude for farmers and livestock."
+    },
+    {
+      "date": "01-15",
+      "slug": "army-day",
+      "folder": "army-day",
+      "titleTe": "ఆర్మీ డే శుభాకాంక్షలు",
+      "titleEn": "Indian Army Day",
+      "messageTe": "దేశాన్ని కాపాడే ధైర్యవంతులైన సైనికులకు వందనం.",
+      "messageEn": "Saluting the courage and service of our soldiers."
+    },
+    {
+      "date": "01-26",
+      "slug": "republic-day",
+      "folder": "republic-day",
+      "titleTe": "గణతంత్ర దినోత్సవ శుభాకాంక్షలు",
+      "titleEn": "Happy Republic Day",
+      "messageTe": "మన రాజ్యాంగం, ఐక్యత, ప్రజాస్వామ్య విలువలను గౌరవిద్దాం.",
+      "messageEn": "Celebrating our Constitution, unity and democratic values."
+    },
+    {
+      "date": "02-15",
+      "slug": "maha-shivaratri",
+      "folder": "maha-shivaratri",
+      "titleTe": "మహా శివరాత్రి శుభాకాంక్షలు",
+      "titleEn": "Happy Maha Shivaratri",
+      "messageTe": "శాంతి, శక్తి, శుభం మీకు కలగాలని కోరుకుంటున్నాము.",
+      "messageEn": "Wishing you peace, strength and auspicious beginnings."
+    },
+    {
+      "date": "03-04",
+      "slug": "holi",
+      "folder": "holi",
+      "titleTe": "హోలీ శుభాకాంక్షలు",
+      "titleEn": "Happy Holi",
+      "messageTe": "రంగుల్లా మీ జీవితం ఆనందంతో నిండాలి.",
+      "messageEn": "May your life be filled with the colours of joy."
+    },
+    {
+      "date": "03-08",
+      "slug": "womens-day",
+      "folder": "womens-day",
+      "titleTe": "మహిళా దినోత్సవ శుభాకాంక్షలు",
+      "titleEn": "Happy International Women’s Day",
+      "messageTe": "మహిళల ప్రతిభ, స్వాతంత్ర్యం, సాధికారతను గౌరవిద్దాం.",
+      "messageEn": "Celebrating women’s talent, independence and empowerment."
+    },
+    {
+      "date": "03-19",
+      "slug": "ugadi",
+      "folder": "ugadi",
+      "titleTe": "ఉగాది శుభాకాంక్షలు",
+      "titleEn": "Happy Ugadi",
+      "messageTe": "కొత్త సంవత్సరం మీకు ఆరోగ్యం, ఆనందం, అభివృద్ధిని తీసుకురావాలి.",
+      "messageEn": "May the new year bring health, happiness and growth."
+    },
+    {
+      "date": "03-20",
+      "slug": "ramzan",
+      "folder": "ramzan",
+      "titleTe": "రంజాన్ శుభాకాంక్షలు",
+      "titleEn": "Ramzan Mubarak",
+      "messageTe": "ఈ పవిత్ర మాసం శాంతి, కరుణ, ఐక్యతను తీసుకురావాలి.",
+      "messageEn": "May this holy month bring peace, compassion and unity.",
+      "aliases": [
+        "ramadan",
+        "ramazan",
+        "ramzan-eid"
+      ]
+    },
+    {
+      "date": "03-27",
+      "slug": "ram-navami",
+      "folder": "ram-navami",
+      "titleTe": "శ్రీరామ నవమి శుభాకాంక్షలు",
+      "titleEn": "Happy Sri Rama Navami",
+      "messageTe": "ధర్మం, ధైర్యం, కరుణ మన జీవితాలకు మార్గదర్శకాలు కావాలి.",
+      "messageEn": "May righteousness, courage and compassion guide our lives."
+    },
+    {
+      "date": "04-03",
+      "slug": "good-friday",
+      "folder": "good-friday",
+      "titleTe": "గుడ్ ఫ్రైడే శుభాకాంక్షలు",
+      "titleEn": "Good Friday",
+      "messageTe": "ప్రేమ, క్షమ, త్యాగం యొక్క విలువలను స్మరించుకుందాం.",
+      "messageEn": "Reflecting on the values of love, forgiveness and sacrifice."
+    },
+    {
+      "date": "04-05",
+      "slug": "easter",
+      "folder": "easter",
+      "titleTe": "ఈస్టర్ శుభాకాంక్షలు",
+      "titleEn": "Happy Easter",
+      "messageTe": "ఆశ, పునరుద్ధరణ, శాంతి మీకు కలగాలి.",
+      "messageEn": "Wishing you hope, renewal and peace."
+    },
+    {
+      "date": "05-01",
+      "slug": "labour-day",
+      "folder": "labour-day",
+      "titleTe": "కార్మిక దినోత్సవ శుభాకాంక్షలు",
+      "titleEn": "Happy Labour Day",
+      "messageTe": "ప్రతి శ్రమకు గౌరవం, ప్రతి కృషికి గుర్తింపు కలగాలి.",
+      "messageEn": "May every worker receive respect and every effort recognition."
+    },
+    {
+      "date": "05-10",
+      "slug": "mothers-day",
+      "folder": "mothers-day",
+      "titleTe": "మాతృ దినోత్సవ శుభాకాంక్షలు",
+      "titleEn": "Happy Mother’s Day",
+      "messageTe": "ప్రేమ, సంరక్షణ, త్యాగంతో మన జీవితాలను వెలిగించే తల్లులకు వందనం.",
+      "messageEn": "Honouring mothers whose love, care and sacrifice brighten our lives."
+    },
+    {
+      "date": "05-27",
+      "slug": "bakrid",
+      "folder": "bakrid",
+      "titleTe": "ఈద్ ఉల్ అదా శుభాకాంక్షలు",
+      "titleEn": "Happy Bakrid (Eid-ul-Adha)",
+      "messageTe": "త్యాగం, దయ, పంచుకోవడం మీ జీవితాల్లో వెలుగులు నింపాలి.",
+      "messageEn": "Wishing you and your family peace, generosity and happiness on Bakrid.",
+      "aliases": [
+        "eid-ul-adha",
+        "eid-al-adha",
+        "eid-ul-azha",
+        "bakri-eid"
+      ]
+    },
+    {
+      "date": "06-16",
+      "slug": "muharram",
+      "folder": "muharram",
+      "titleTe": "ముహర్రం శుభాకాంక్షలు",
+      "titleEn": "Muharram",
+      "messageTe": "ఈ సమయం శాంతి, ఆలోచన, పరస్పర గౌరవాన్ని ప్రేరేపించాలి.",
+      "messageEn": "May this time inspire peace, reflection and mutual respect.",
+      "aliases": [
+        "muhharam",
+        "moharram"
+      ]
+    },
+    {
+      "date": "06-21",
+      "slug": "fathers-day",
+      "folder": "fathers-day",
+      "titleTe": "ఫాదర్స్ డే శుభాకాంక్షలు",
+      "titleEn": "Happy Father’s Day",
+      "messageTe": "మనకు బలం, మార్గదర్శనం ఇచ్చే తండ్రులకు కృతజ్ఞతలు.",
+      "messageEn": "Celebrating the fathers who give us strength and guidance."
+    },
+    {
+      "date": "07-01",
+      "slug": "doctors-day",
+      "folder": "doctors-day",
+      "titleTe": "జాతీయ వైద్యుల దినోత్సవం",
+      "titleEn": "National Doctors’ Day",
+      "messageTe": "ప్రాణాలను కాపాడుతూ సేవచేసే వైద్యులకు కృతజ్ఞతలు.",
+      "messageEn": "Thank you to doctors for their care and life-saving service."
+    },
+    {
+      "date": "08-15",
+      "slug": "independence-day",
+      "folder": "independence-day",
+      "titleTe": "స్వాతంత్ర్య దినోత్సవ శుభాకాంక్షలు",
+      "titleEn": "Happy Independence Day",
+      "messageTe": "స్వేచ్ఛ, ఐక్యత, అభివృద్ధి విలువలను గర్వంగా జరుపుకుందాం.",
+      "messageEn": "Celebrating freedom, unity and progress."
+    },
+    {
+      "date": "08-21",
+      "slug": "varalakshmi-vratham",
+      "folder": "varalakshmi-vratham",
+      "titleTe": "వరలక్ష్మీ వ్రత శుభాకాంక్షలు",
+      "titleEn": "Happy Varalakshmi Vratham",
+      "messageTe": "మీ కుటుంబానికి ఆరోగ్యం, సౌభాగ్యం, శ్రేయస్సు కలగాలి.",
+      "messageEn": "Wishing your family health, good fortune and prosperity."
+    },
+    {
+      "date": "08-28",
+      "slug": "raksha-bandhan",
+      "folder": "raksha-bandhan",
+      "titleTe": "రక్షాబంధన్ శుభాకాంక్షలు",
+      "titleEn": "Happy Raksha Bandhan",
+      "messageTe": "సోదర సోదరీమణుల అనుబంధం ఎల్లప్పుడూ బలంగా ఉండాలి.",
+      "messageEn": "May the bond between siblings always remain strong."
+    },
+    {
+      "date": "09-04",
+      "slug": "krishna-janmashtami",
+      "folder": "krishna-janmashtami",
+      "titleTe": "శ్రీకృష్ణ జన్మాష్టమి శుభాకాంక్షలు",
+      "titleEn": "Happy Krishna Janmashtami",
+      "messageTe": "ప్రేమ, జ్ఞానం, ధర్మం మీ జీవితానికి మార్గం చూపాలి.",
+      "messageEn": "May love, wisdom and righteousness guide your life."
+    },
+    {
+      "date": "09-14",
+      "slug": "vinayaka-chavithi",
+      "folder": "vinayaka-chavithi",
+      "titleTe": "వినాయక చవితి శుభాకాంక్షలు",
+      "titleEn": "Happy Vinayaka Chavithi",
+      "messageTe": "విఘ్నాలు తొలగి మీ ప్రయత్నాలన్నీ విజయవంతం కావాలి.",
+      "messageEn": "May obstacles be removed and your efforts succeed."
+    },
+    {
+      "date": "10-02",
+      "slug": "gandhi-jayanti",
+      "folder": "gandhi-jayanti",
+      "titleTe": "గాంధీ జయంతి",
+      "titleEn": "Gandhi Jayanti",
+      "messageTe": "సత్యం, అహింస, సరళత విలువలను ఆచరిద్దాం.",
+      "messageEn": "Let us practise truth, non-violence and simplicity."
+    },
+    {
+      "date": "10-20",
+      "slug": "vijayadashami",
+      "folder": "vijayadashami",
+      "titleTe": "విజయదశమి శుభాకాంక్షలు",
+      "titleEn": "Happy Vijayadashami",
+      "messageTe": "మంచి చెడుపై విజయం సాధించి కొత్త విజయాలు మీ సొంతం కావాలి.",
+      "messageEn": "May goodness triumph and new achievements be yours."
+    },
+    {
+      "date": "10-21",
+      "slug": "police-commemoration-day",
+      "folder": "police-commemoration-day",
+      "titleTe": "పోలీస్ స్మారక దినోత్సవం",
+      "titleEn": "Police Commemoration Day",
+      "messageTe": "ప్రజల రక్షణ కోసం ప్రాణత్యాగం చేసిన పోలీసు సిబ్బందికి నివాళి.",
+      "messageEn": "Honouring police personnel who made the ultimate sacrifice in service."
+    },
+    {
+      "date": "10-23",
+      "slug": "sobhakrita-anniversary",
+      "folder": "sobhakrita-anniversary",
+      "titleTe": "సోభాకృత వార్షికోత్సవ శుభాకాంక్షలు",
+      "titleEn": "Sobhakrita Anniversary",
+      "messageTe": "మీ నమ్మకానికి ధన్యవాదాలు. మీ ఆర్థిక ప్రయాణంలో మీతో ఉండటం మా గౌరవం.",
+      "messageEn": "Thank you for your trust. We are honoured to support your financial journey."
+    },
+    {
+      "date": "11-08",
+      "slug": "diwali",
+      "folder": "diwali",
+      "titleTe": "దీపావళి శుభాకాంక్షలు",
+      "titleEn": "Happy Diwali",
+      "messageTe": "వెలుగులు, ఆనందం, శ్రేయస్సు మీ ఇంట నిండాలి.",
+      "messageEn": "May your home shine with light, joy and prosperity."
+    },
+    {
+      "date": "11-19",
+      "slug": "mens-day",
+      "folder": "mens-day",
+      "titleTe": "అంతర్జాతీయ పురుషుల దినోత్సవం",
+      "titleEn": "International Men’s Day",
+      "messageTe": "ఆరోగ్యం, బాధ్యత, సానుకూలతతో కూడిన జీవితాలను ప్రోత్సహిద్దాం.",
+      "messageEn": "Promoting health, responsibility and positive role models."
+    },
+    {
+      "date": "12-23",
+      "slug": "farmers-day",
+      "folder": "farmers-day",
+      "titleTe": "జాతీయ రైతు దినోత్సవం",
+      "titleEn": "National Farmers’ Day",
+      "messageTe": "మన ఆహార భద్రతకు పునాది అయిన రైతులకు కృతజ్ఞతలు.",
+      "messageEn": "Thanking the farmers who are the foundation of our food security."
+    },
+    {
+      "date": "12-25",
+      "slug": "christmas",
+      "folder": "christmas",
+      "titleTe": "క్రిస్మస్ శుభాకాంక్షలు",
+      "titleEn": "Merry Christmas",
+      "messageTe": "ప్రేమ, శాంతి, ఆనందం మీ కుటుంబాన్ని నింపాలి.",
+      "messageEn": "May love, peace and joy fill your family."
+    }
+  ]
+}

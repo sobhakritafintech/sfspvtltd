@@ -543,7 +543,7 @@ TAGS: missing documents, alternative documents, paperwork problem
 # ---------------------------------------------------------------------------
 
 Q: How do I apply for a loan through Sobhakrita?
-A: You can submit your details at https://www.sobhakritafintech.com/apply.html or book a free consultation at https://www.sobhakritafintech.com/book-a-call.html. Tell us the loan purpose and approximate amount. Our team can then explain the likely documents and help identify suitable lender options.
+A: You can submit your details at https://www.sobhakritafintech.com/enquiry.html or book a free consultation at https://www.sobhakritafintech.com/book-a-call.html. Tell us the loan purpose and approximate amount. Our team can then explain the likely documents and help identify suitable lender options.
 PAGE: apply
 TAGS: apply, application, online application, start loan, how to apply
 
@@ -1538,7 +1538,7 @@ TAGS: wrong details, mistake in application, incorrect information
 # ---------------------------------------------------------------------------
 
 Q: Where can I apply online?
-A: You can submit a loan enquiry through https://www.sobhakritafintech.com/apply.html. Share only the information requested in the form. Our team can then guide you on the next steps.
+A: You can submit a loan enquiry through https://www.sobhakritafintech.com/enquiry.html. Share only the information requested in the form. Our team can then guide you on the next steps.
 PAGE: apply
 TAGS: apply link, application form, online form
 
