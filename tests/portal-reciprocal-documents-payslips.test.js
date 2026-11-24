@@ -2,8 +2,8 @@ const fs=require('fs'),path=require('path'),assert=require('assert');const root=
 assert.match(api,/a==='pending-actions'&&req\.method==='GET'/);
 assert.match(api,/notifyEmployee\(conn,request\.assigned_employee_id,request\.application_id,'application\.document_uploaded'/);
 assert.match(api,/notifyCustomer\(conn,request\.customer_id,request\.application_id,'application\.document_uploaded'/);
-assert.match(api,/sendPortalEmail\(customerContact\.email,`Document requested/);
-assert.match(api,/sendPortalEmail\(employeeContact\.email,`Customer uploaded a document/);
+assert.match(api,/notificationService\.queue\(conn,\{userId:customerId,userType:'customer',eventKey/);
+assert.match(api,/notificationService\.queue\(conn,\{userId:employeeId,userType/);
 assert.match(api,/a==='payslip-download'&&req\.method==='GET'/);
 assert.match(api,/makePayslipPdf\(employee,r\)/);
 assert.match(api,/makeZip\(entries\)/);

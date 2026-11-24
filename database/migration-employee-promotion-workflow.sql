@@ -1,0 +1,33 @@
+-- Promotion workflow: Branch Manager -> Regional Manager -> Managing Director.
+-- Apply once after migration-organization-roles-and-branches.sql.
+CREATE TABLE IF NOT EXISTS employee_promotion_requests (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  employee_id BIGINT UNSIGNED NOT NULL,
+  requested_by BIGINT UNSIGNED NOT NULL,
+  branch_id BIGINT UNSIGNED NULL,
+  region_id BIGINT UNSIGNED NULL,
+  current_designation VARCHAR(60) NOT NULL,
+  proposed_designation VARCHAR(60) NOT NULL,
+  proposed_annual_ctc DECIMAL(14,2) NULL,
+  reason VARCHAR(2000) NOT NULL,
+  status ENUM('Pending Regional Review','Pending MD Approval','Approved','Rejected') NOT NULL DEFAULT 'Pending Regional Review',
+  regional_manager_id BIGINT UNSIGNED NULL,
+  regional_reviewed_by BIGINT UNSIGNED NULL,
+  regional_reviewed_at DATETIME NULL,
+  regional_note VARCHAR(2000) NULL,
+  md_reviewed_by BIGINT UNSIGNED NULL,
+  md_reviewed_at DATETIME NULL,
+  md_note VARCHAR(2000) NULL,
+  effective_date DATE NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_promotion_status_region (status, region_id, created_at),
+  KEY idx_promotion_employee (employee_id, created_at),
+  CONSTRAINT fk_promotion_employee FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_promotion_requester FOREIGN KEY (requested_by) REFERENCES employees(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_promotion_branch FOREIGN KEY (branch_id) REFERENCES organization_branches(id) ON DELETE SET NULL,
+  CONSTRAINT fk_promotion_region FOREIGN KEY (region_id) REFERENCES organization_regions(id) ON DELETE SET NULL,
+  CONSTRAINT fk_promotion_regional_manager FOREIGN KEY (regional_manager_id) REFERENCES employees(id) ON DELETE SET NULL,
+  CONSTRAINT fk_promotion_regional_reviewer FOREIGN KEY (regional_reviewed_by) REFERENCES employees(id) ON DELETE SET NULL,
+  CONSTRAINT fk_promotion_md_reviewer FOREIGN KEY (md_reviewed_by) REFERENCES employees(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

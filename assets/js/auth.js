@@ -27,19 +27,43 @@
   var forgotPanel = document.getElementById("forgotPanel");
   var helpToggle = document.querySelector("[data-toggle-help]");
   var currentType = "customer";
+  var authCopyEyebrow = document.getElementById("authCopyEyebrow");
+  var authCopyHeading = document.getElementById("authCopyHeading");
+  var authCopyLead = document.getElementById("authCopyLead");
+  var authCopyTrust = document.getElementById("authCopyTrust");
+  var authPointTitles = [1, 2, 3].map(function (n) { return document.getElementById("authPointTitle" + n); });
+  var authPointTexts = [1, 2, 3].map(function (n) { return document.getElementById("authPointText" + n); });
 
   var copy = {
     customer: {
       title: "Welcome Back",
       subtitle: "Sign in to manage your applications and support requests.",
       hint: "Customer account",
-      submit: "Secure Sign In"
+      submit: "Secure Sign In",
+      eyebrow: "Secure account access",
+      heading: "Your loan journey, <em>safely</em> in one place.",
+      lead: "Sign in to follow every application, share documents securely and speak to your Sobhakrita advisor — from first enquiry to final disbursal.",
+      points: [
+        ["Live application status", "See exactly where each loan or insurance request stands."],
+        ["Documents in one vault", "Upload and track requested documents without email chains."],
+        ["Private advisor support", "Ask questions and keep the full conversation in your account."]
+      ],
+      trust: "Bank-grade encryption. Your documents and conversations stay private to your account."
     },
     employee: {
       title: "Employee Sign In",
       subtitle: "Access the staff workspace for applications, documents and customer queries.",
       hint: "",
-      submit: "Sign in to workspace"
+      submit: "Sign in to workspace",
+      eyebrow: "To our Sobhakrita team",
+      heading: "Together, we make every <em>promise</em> matter.",
+      lead: "Every customer brings a goal, a hope and a story. Thank you for being part of the team that listens with care, works with integrity and helps make their next step possible.",
+      points: [
+        ["Lead with care", "Treat every customer with patience, respect and a personal touch."],
+        ["Make every step count", "Keep applications, documents and follow-ups accurate and moving."],
+        ["Protect the trust placed in us", "Use customer information responsibly and follow secure work practices."]
+      ],
+      trust: "Our promise: act with integrity, protect customer privacy and help every customer move forward."
     }
   };
 
@@ -75,6 +99,14 @@
     });
     if (authTitle) authTitle.textContent = details.title;
     if (authSubtitle) authSubtitle.textContent = details.subtitle;
+    if (authCopyEyebrow) authCopyEyebrow.textContent = details.eyebrow;
+    if (authCopyHeading) authCopyHeading.innerHTML = details.heading;
+    if (authCopyLead) authCopyLead.textContent = details.lead;
+    if (authCopyTrust) authCopyTrust.textContent = details.trust;
+    details.points.forEach(function (point, index) {
+      if (authPointTitles[index]) authPointTitles[index].textContent = point[0];
+      if (authPointTexts[index]) authPointTexts[index].textContent = point[1];
+    });
     if (loginModeHint) {
       loginModeHint.textContent = details.hint || "";
       loginModeHint.hidden = !details.hint;
@@ -84,12 +116,14 @@
     if (signupDivider) signupDivider.hidden = currentType === "employee";
     if (signupSwitch) signupSwitch.hidden = currentType === "employee";
     if (currentType === "employee") setError(loginError, "");
+    setGoogleVisibility();
   }
 
   function showPanel(panel) {
     var showLogin = panel === "login";
     loginPanel.hidden = !showLogin;
     signupPanel.hidden = showLogin;
+    setGoogleVisibility();
     setError(showLogin ? signupError : loginError, "");
     var heading = showLogin ? authTitle : signupPanel.querySelector("h2");
     if (heading) heading.focus({ preventScroll: true });
@@ -139,15 +173,43 @@
     });
   });
 
-  /* ---------- Forgot password helper ---------- */
-  if (helpToggle && forgotPanel) {
-    helpToggle.addEventListener("click", function () {
-      var open = forgotPanel.hidden;
-      forgotPanel.hidden = !open;
-      helpToggle.setAttribute("aria-expanded", open ? "true" : "false");
-      helpToggle.textContent = open ? "Hide help" : "Forgot password?";
-    });
+  /* ---------- Secure forgot-password recovery ---------- */
+  var recoveryStartForm = document.getElementById("recoveryStartForm");
+  var recoveryVerifyStep = document.getElementById("recoveryVerifyStep");
+  var recoveryResetStep = document.getElementById("recoveryResetStep");
+  var recoveryError = document.getElementById("recoveryError");
+  var recoveryState = { challengeId: "", resetToken: "", timer: null, seconds: 300 };
+  function recoveryMessage(message) { if (recoveryError) recoveryError.textContent = message || ""; }
+  function recoveryCountdown() {
+    var target = document.getElementById("recoveryCountdown");
+    var resend = document.getElementById("recoveryResend");
+    if (target) target.textContent = String(Math.floor(recoveryState.seconds / 60)).padStart(2,"0") + ":" + String(recoveryState.seconds % 60).padStart(2,"0");
+    if (resend) resend.disabled = recoveryState.seconds > 240;
+    if (recoveryState.seconds <= 0) { clearInterval(recoveryState.timer); recoveryState.timer = null; if (resend) { resend.disabled = false; resend.textContent = "Resend code"; } }
   }
+  function startRecoveryTimer() { clearInterval(recoveryState.timer); recoveryState.seconds = 300; recoveryCountdown(); recoveryState.timer = setInterval(function(){ recoveryState.seconds = Math.max(0,recoveryState.seconds-1); recoveryCountdown(); },1000); }
+  
+  if (helpToggle && forgotPanel) helpToggle.addEventListener("click",function(){
+    if (!forgotPanel.hidden) { clearInterval(recoveryState.timer); forgotPanel.hidden = true; helpToggle.setAttribute("aria-expanded","false"); helpToggle.textContent="Forgot password?"; return; }
+    forgotPanel.hidden=false; helpToggle.setAttribute("aria-expanded","true"); helpToggle.textContent="Hide recovery";
+    var identity=loginForm.querySelector('input[name="identity"]');var recoveryIdentity=document.getElementById("recoveryIdentity");if(recoveryIdentity&&identity&&identity.value)recoveryIdentity.value=identity.value;
+    if(recoveryStartForm){recoveryStartForm.hidden=false;recoveryVerifyStep.hidden=true;recoveryResetStep.hidden=true;} recoveryMessage("");
+  });
+  if (recoveryStartForm) recoveryStartForm.addEventListener("submit",async function(event){
+    event.preventDefault(); recoveryMessage("");var identity=document.getElementById("recoveryIdentity").value.trim();if(!identity){recoveryMessage("Enter your registered email address.");return;}
+    var button=document.getElementById("recoverySend"),sendingStatus=document.getElementById("recoverySendingStatus");setBusy(button,true,"Sending OTP…");if(sendingStatus){sendingStatus.textContent="Sending verification code to your registered email address…";sendingStatus.hidden=false;}
+    try { var data=await authRequest({action:"forgot-password-start",accountType:currentType,identity:identity});recoveryState.challengeId=data.challengeId||"";recoveryStartForm.hidden=true;recoveryVerifyStep.hidden=false;recoveryResetStep.hidden=true;document.getElementById("recoverySentMessage").textContent=data.message||"If your account matches, a code has been sent.";startRecoveryTimer(); }
+    catch(error){recoveryMessage(error.message);} finally{setBusy(button,false);if(sendingStatus)sendingStatus.hidden=true;}
+  });
+  var recoveryVerifyButton=document.getElementById("recoveryVerify");
+  if(recoveryVerifyButton)recoveryVerifyButton.addEventListener("click",async function(){recoveryMessage("");var otp=document.getElementById("recoveryOtp").value.replace(/\D/g,"");if(otp.length!==6){recoveryMessage("Enter the six-digit code.");return;}setBusy(recoveryVerifyButton,true,"Verifying…");try{var data=await authRequest({action:"forgot-password-verify",challengeId:recoveryState.challengeId,otp:otp});recoveryState.resetToken=data.resetToken;clearInterval(recoveryState.timer);recoveryVerifyStep.hidden=true;recoveryResetStep.hidden=false;document.getElementById("recoveryNewPassword").focus();}catch(error){recoveryMessage(error.message);}finally{setBusy(recoveryVerifyButton,false);}});
+  var recoveryResendButton=document.getElementById("recoveryResend");
+  if(recoveryResendButton)recoveryResendButton.addEventListener("click",async function(){recoveryMessage("");setBusy(recoveryResendButton,true,"Sending…");try{var data=await authRequest({action:"forgot-password-resend",challengeId:recoveryState.challengeId});document.getElementById("recoveryOtp").value="";document.getElementById("recoverySentMessage").textContent=data.message||"A new code has been requested.";startRecoveryTimer();}catch(error){recoveryMessage(error.message);}finally{setBusy(recoveryResendButton,false);}});
+  if(recoveryResetStep)recoveryResetStep.addEventListener("submit",async function(event){event.preventDefault();recoveryMessage("");var next=document.getElementById("recoveryNewPassword").value,confirm=document.getElementById("recoveryConfirmPassword").value;if(next.length<12){recoveryMessage("Use a password with at least 12 characters.");return;}if(next!==confirm){recoveryMessage("The passwords do not match.");return;}var button=document.getElementById("recoveryReset");setBusy(button,true,"Updating password…");try{await authRequest({action:"forgot-password-reset",resetToken:recoveryState.resetToken,newPassword:next});recoveryMessage("");alert("Your password has been reset. Please sign in with your new password.");clearInterval(recoveryState.timer);forgotPanel.hidden=true;helpToggle.setAttribute("aria-expanded","false");helpToggle.textContent="Forgot password?";recoveryStartForm.reset();recoveryStartForm.hidden=false;recoveryVerifyStep.hidden=true;recoveryResetStep.hidden=true;loginForm.querySelector('input[name="password"]').value="";}catch(error){recoveryMessage(error.message);}finally{setBusy(button,false);}});
+  function closeRecovery(){if(!forgotPanel||forgotPanel.hidden)return;clearInterval(recoveryState.timer);recoveryState.timer=null;forgotPanel.hidden=true;if(helpToggle){helpToggle.setAttribute("aria-expanded","false");helpToggle.textContent="Forgot password?";}recoveryMessage("");}
+  var recoveryBack=document.getElementById("recoveryBack");if(recoveryBack)recoveryBack.addEventListener("click",closeRecovery);
+  var recoveryClose=document.getElementById("recoveryClose");if(recoveryClose)recoveryClose.addEventListener("click",closeRecovery);
+  document.addEventListener("keydown",function(event){if(event.key==="Escape"&&forgotPanel&&!forgotPanel.hidden){event.preventDefault();closeRecovery();}});
 
   /* ---------- Remembered identity (never the password) ---------- */
   function readRemembered() {
@@ -202,6 +264,62 @@
   function friendly(value) {
     return String(value || "").trim();
   }
+
+  /* ---------- Google customer sign-in and Google-assisted sign-up ---------- */
+  var googleWrap = document.getElementById("googleCustomerSignIn");
+  var googleButton = document.getElementById("googleSignInButton");
+  var googleSignupWrap = document.getElementById("googleCustomerSignup");
+  var googleSignupButton = document.getElementById("googleSignupButton");
+  var googleReady = false;
+  var googleSignInRendered = false;
+  var googleSignupRendered = false;
+  function renderVisibleGoogleButtons() {
+    if (!googleReady || !window.google || !window.google.accounts || !window.google.accounts.id) return;
+    if (googleButton && googleWrap && !googleWrap.hidden && !googleSignInRendered) {
+      window.google.accounts.id.renderButton(googleButton, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "rectangular", logo_alignment: "left", width: 280 });
+      googleSignInRendered = true;
+    }
+    if (googleSignupButton && googleSignupWrap && !googleSignupWrap.hidden && !googleSignupRendered) {
+      window.google.accounts.id.renderButton(googleSignupButton, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "rectangular", logo_alignment: "left", width: 280 });
+      googleSignupRendered = true;
+    }
+  }
+  function setGoogleVisibility() {
+    if (googleWrap) googleWrap.hidden = currentType !== "customer" || !loginPanel || loginPanel.hidden;
+    if (googleSignupWrap) googleSignupWrap.hidden = currentType !== "customer" || !signupPanel || signupPanel.hidden;
+    renderVisibleGoogleButtons();
+  }
+  setGoogleVisibility();
+  async function initialiseGoogleSignIn() {
+    if ((!googleButton || !googleWrap) && (!googleSignupButton || !googleSignupWrap)) return;
+    try {
+      var cfg = await fetch("/api/auth", { method: "GET", credentials: "same-origin", cache: "no-store" }).then(function(r){ return r.json(); });
+      if (!cfg.googleClientId) { if(googleWrap)googleWrap.hidden=true;if(googleSignupWrap)googleSignupWrap.hidden=true;return; }
+      var render = function(){
+        if (!window.google || !window.google.accounts || !window.google.accounts.id) return false;
+        window.google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: async function(response){
+          var onSignup = !!(signupPanel && !signupPanel.hidden);
+          if(onSignup){
+            setError(signupError, "");
+            try {
+              var result = await authRequest({ action: "google-signup", credential: response.credential, termsAccepted: true, privacyAccepted: true });
+              window.location.href = result.redirect || "/portal/customer.html";
+            } catch(error){setError(signupError,error.message);}
+          } else {
+            setError(loginError, "");
+            try { var result = await authRequest({ action: "google-signin", credential: response.credential }); window.location.href = result.redirect || "/portal/customer.html"; }
+            catch (error) { setError(loginError, error.message); }
+          }
+        }});
+        googleReady = true;
+        renderVisibleGoogleButtons();
+        return true;
+      };
+      if (render()) return;
+      var script=document.createElement("script");script.src="https://accounts.google.com/gsi/client";script.async=true;script.defer=true;script.onload=render;script.onerror=function(){if(googleWrap)googleWrap.hidden=true;if(googleSignupWrap)googleSignupWrap.hidden=true;};document.head.appendChild(script);
+    } catch (error) { if(googleWrap)googleWrap.hidden=true;if(googleSignupWrap)googleSignupWrap.hidden=true; }
+  }
+  initialiseGoogleSignIn();
 
   /* ---------- Sign in ---------- */
   loginForm.addEventListener("submit", async function (event) {
@@ -267,6 +385,8 @@
   if (params.get("type") === "employee" || window.location.hash === "#employee") {
     setType("employee", false);
   }
+  var adminResetToken = params.get("adminResetToken");
+  if (adminResetToken && /^[a-f0-9]{64}$/i.test(adminResetToken)) { recoveryState.resetToken = adminResetToken; if (forgotPanel) forgotPanel.hidden = false; if (recoveryStartForm) recoveryStartForm.hidden = true; if (recoveryVerifyStep) recoveryVerifyStep.hidden = true; if (recoveryResetStep) recoveryResetStep.hidden = false; if (helpToggle) { helpToggle.setAttribute("aria-expanded", "true"); helpToggle.textContent = "Password reset"; } }
   if (params.get("mode") === "signup" || window.location.hash === "#signup") {
     setType("customer", false);
     showPanel("signup");

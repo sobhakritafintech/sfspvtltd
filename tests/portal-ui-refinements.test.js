@@ -1,0 +1,18 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const portal = fs.readFileSync('portal/portal.js', 'utf8');
+const css = fs.readFileSync('portal/portal.css', 'utf8');
+const api = fs.readFileSync('node-api.js', 'utf8');
+const migration = fs.readFileSync('database/migration-notification-recipient-read-state.sql', 'utf8');
+assert.match(css, /portal-org-person \{ width:174px!important/, 'organisation cards should be compact');
+assert.match(css, /portal-hr-page > \.portal-hr-welcome/, 'HR page headings should have a green hero panel');
+assert.match(css, /portal-lead-match-table \{ width:100%; min-width:980px;/, 'lead result table should use more horizontal space');
+assert.doesNotMatch(portal, /\['search-applications', 'Search leads'\]/, 'redundant Search Leads nav item should be removed');
+assert.match(portal, /data-pending-view=/, 'pending action cards should offer application details');
+assert.match(portal, /compare\.hidden=n<2/, 'payslip comparison should appear only when at least two payslips are selected');
+assert.match(portal, /data-tooltip="Gross · \$\{esc\(money\(p\.gross_amount\)\)\}"/, 'salary bars should expose amount tooltips');
+assert.match(api, /await conn\.commit\(\);\}catch\(e\)\{await conn\.rollback\(\);throw e;\}await notifyCustomer\(conn,app\.customer_id,id,'application\.status'/, 'customer status notification should be written after the application transaction commits');
+assert.match(migration, /ADD COLUMN user_type ENUM\('customer','employee','admin','system'\)/, 'existing DB migration should add typed notification recipients');
+assert.match(migration, /ADD COLUMN is_read TINYINT\(1\)/, 'existing DB migration should add notification read state');
+console.log('Portal UI refinements and customer notification migration checks passed.');

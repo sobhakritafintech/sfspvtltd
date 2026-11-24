@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261123a">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261123f">
   <link rel="stylesheet" href="/css/special-days.css?v=2.1">
   <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 
@@ -74,6 +74,114 @@
     ]
   }
   </script>
+
+  <!-- Authentication-page brand colors: kept inline so login and signup match index.html/apply.html. -->
+  <style id="auth-brand-colors">
+    body[data-page="login"] { background: #f8f3e8; }
+    body[data-page="login"] .auth-page {
+      background: radial-gradient(900px 540px at 90% 0%, rgba(221,117,23,.14), transparent 62%),
+                  radial-gradient(820px 560px at 0% 96%, rgba(14,107,84,.12), transparent 64%),
+                  linear-gradient(168deg, #fdfaf3 0%, #f8f3e8 52%, #f4ebda 100%);
+      border-bottom-color: #e6dcc9;
+    }
+    body[data-page="login"] .auth-page::before { background-image: radial-gradient(rgba(200,154,75,.22) 1px, transparent 1px); }
+    body[data-page="login"] .auth-orb-a { border-color: rgba(200,154,75,.13); }
+    body[data-page="login"] .auth-orb-b { border-color: rgba(14,107,84,.09); }
+    body[data-page="login"] .auth-copy h1 em { color: #a8530a; }
+    body[data-page="login"] .auth-points .ico { color: #a8530a; }
+    body[data-page="login"] .auth-card::before { background: linear-gradient(90deg, #dd7517, #c89a4b 55%, #0e6b54); }
+    body[data-page="login"] .auth-kicker { background: #e4f3eb; color: #0e6b54; }
+    body[data-page="login"] .auth-tab[aria-pressed="true"] {
+      background: linear-gradient(135deg, #0c1f33, #123f45);
+      color: #fff; box-shadow: 0 9px 18px -10px rgba(12,31,51,.72);
+    }
+    body[data-page="login"] .auth-tab:hover,
+    body[data-page="login"] .auth-link { color: #a8530a; }
+    body[data-page="login"] .auth-link:hover { color: #dd7517; }
+    body[data-page="login"] .auth-input input { background: #fdfbf6; border-color: #e6dcc9; }
+    body[data-page="login"] .auth-input input:focus { border-color: #dd7517; box-shadow: 0 0 0 3px rgba(221,117,23,.15); }
+    body[data-page="login"] .auth-input:focus-within > svg { color: #a8530a; }
+    body[data-page="login"] .auth-remember input { accent-color: #dd7517; }
+    body[data-page="login"] .auth-secure svg { color: #0e6b54 !important; }
+
+    /* Hard overrides for legacy blue auth styles in assets/css/style.css. */
+    body[data-page="login"] .auth-kicker { background: #e4f3eb !important; color: #0e6b54 !important; }
+    body[data-page="login"] .auth-card h2 { color: #172f2a !important; }
+    body[data-page="login"] .auth-card-top p { color: #665f52 !important; }
+    body[data-page="login"] .auth-tabs { background: #f3ead9 !important; border-color: #e6dcc9 !important; }
+    body[data-page="login"] .auth-tab { color: #665f52 !important; }
+    body[data-page="login"] .auth-tab[aria-pressed="true"] {
+      background: linear-gradient(135deg, #dd7517 0%, #c89a4b 100%) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+      box-shadow: 0 8px 18px -10px rgba(221,117,23,.65) !important;
+    }
+    body[data-page="login"] .auth-tab:hover { color: #a8530a !important; }
+    body[data-page="login"] .auth-field label,
+    body[data-page="login"] .auth-label-row label { color: #3e443d !important; }
+    body[data-page="login"] .auth-input input {
+      background: #fdfbf6 !important;
+      color: #26352e !important;
+      border-color: #e6dcc9 !important;
+      box-shadow: none;
+    }
+    body[data-page="login"] .auth-input input::placeholder { color: #918777 !important; }
+    body[data-page="login"] .auth-input input:focus {
+      background: #fffdf8 !important;
+      border-color: #dd7517 !important;
+      box-shadow: 0 0 0 3px rgba(221,117,23,.15) !important;
+      outline: none;
+    }
+    body[data-page="login"] .auth-input > svg,
+    body[data-page="login"] .auth-input:focus-within > svg { color: #a8530a !important; }
+    body[data-page="login"] .auth-eye { color: #746b5d !important; }
+    body[data-page="login"] .auth-link { color: #a8530a !important; }
+    body[data-page="login"] .auth-link:hover { color: #dd7517 !important; }
+    body[data-page="login"] .auth-remember input { accent-color: #dd7517 !important; }
+    body[data-page="login"] .auth-hint { color: #0e6b54 !important; }
+    body[data-page="login"] .auth-card .auth-submit,
+    body[data-page="login"] .auth-card .btn-primary,
+    body[data-page="login"] #recoverySend,
+    body[data-page="login"] #recoveryReset {
+      background: linear-gradient(135deg, #dd7517 0%, #e8912f 55%, #c89a4b 100%) !important;
+      border: 1px solid #cf6a12 !important;
+      color: #fff !important;
+      box-shadow: 0 10px 24px -12px rgba(221,117,23,.8) !important;
+    }
+    body[data-page="login"] .auth-card .auth-submit:hover,
+    body[data-page="login"] .auth-card .btn-primary:hover,
+    body[data-page="login"] #recoverySend:hover,
+    body[data-page="login"] #recoveryReset:hover {
+      background: linear-gradient(135deg, #c96510 0%, #dd7517 60%, #b98635 100%) !important;
+      box-shadow: 0 12px 26px -12px rgba(221,117,23,.75) !important;
+    }
+    body[data-page="login"] .auth-divider { color: #827766 !important; }
+    body[data-page="login"] .auth-divider::before,
+    body[data-page="login"] .auth-divider::after,
+    body[data-page="login"] .google-auth-divider::before,
+    body[data-page="login"] .google-auth-divider::after { background: #e6dcc9 !important; }
+    body[data-page="login"] .google-auth-divider { color: #827766 !important; }
+    /* Google Identity Services renders its own iframe. Keep its host rectangular and
+       full-width so the iframe is never clipped into the old circular icon tile. */
+    body[data-page="login"] .google-auth-grid { width: 100% !important; display: flex !important; justify-content: center !important; }
+    body[data-page="login"] .google-auth-option {
+      display: flex !important; justify-content: center !important; align-items: center !important;
+      width: min(100%, 320px) !important; min-width: 0 !important; min-height: 52px !important;
+      padding: 4px !important; background: #fff !important; border: 1px solid #d8e0ea !important;
+      border-radius: 12px !important; box-shadow: 0 3px 10px rgba(18, 42, 70, .06) !important;
+      outline: none !important; clip-path: none !important; overflow: visible !important;
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease !important;
+    }
+    body[data-page="login"] .google-auth-option:hover { border-color: #9db4d0 !important; box-shadow: 0 7px 18px rgba(18, 42, 70, .10) !important; transform: translateY(-1px) !important; }
+    body[data-page="login"] .google-auth-option:focus-within { outline: 2px solid rgba(49, 95, 153, .22) !important; outline-offset: 2px !important; border-color: #8ca9cd !important; }
+    body[data-page="login"] .google-signin-button { display: flex !important; justify-content: center !important; align-items: center !important; width: 100% !important; max-width: 280px !important; min-width: 0 !important; height: 44px !important; min-height: 44px !important; flex: 1 1 auto !important; border-radius: 8px !important; background: transparent !important; overflow: visible !important; }
+    body[data-page="login"] .google-signin-button iframe { display: block !important; width: 100% !important; max-width: 280px !important; min-width: 0 !important; border: 0 !important; border-radius: 8px !important; }
+    body[data-page="login"] .google-auth-option-label { display: none !important; }
+    body[data-page="login"] .google-auth-caption { color: #746b5d !important; }
+    body[data-page="login"] .google-auth-consent a { color: #a8530a !important; }
+    body[data-page="login"] .google-auth-option:focus-within { outline-color: rgba(49,95,153,.22) !important; }
+    body[data-page="login"] .auth-secure { border-top-color: #e6dcc9 !important; color: #746b5d !important; }
+  </style>
 </head>
 <body data-page="login">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -312,37 +420,37 @@
 
   <div class="container auth-wrap">
     <section class="auth-copy">
-      <span class="eyebrow">Secure account access</span>
-      <h1>Your loan journey, <em>safely</em> in one place.</h1>
-      <p class="lead">Sign in to follow every application, share documents securely and speak to your Sobhakrita advisor — from first enquiry to final disbursal.</p>
+      <span class="eyebrow" id="authCopyEyebrow">Secure account access</span>
+      <h1 id="authCopyHeading">Your loan journey, <em>safely</em> in one place.</h1>
+      <p class="lead" id="authCopyLead">Sign in to follow every application, share documents securely and speak to your Sobhakrita advisor — from first enquiry to final disbursal.</p>
 
       <ul class="auth-points">
         <li>
           <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-file"/></svg></span>
           <div>
-            <strong>Live application status</strong>
-            <span class="sub">See exactly where each loan or insurance request stands.</span>
+            <strong id="authPointTitle1">Live application status</strong>
+            <span class="sub" id="authPointText1">See exactly where each loan or insurance request stands.</span>
           </div>
         </li>
         <li>
           <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-shield"/></svg></span>
           <div>
-            <strong>Documents in one vault</strong>
-            <span class="sub">Upload and track requested documents without email chains.</span>
+            <strong id="authPointTitle2">Documents in one vault</strong>
+            <span class="sub" id="authPointText2">Upload and track requested documents without email chains.</span>
           </div>
         </li>
         <li>
           <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-headset"/></svg></span>
           <div>
-            <strong>Private advisor support</strong>
-            <span class="sub">Ask questions and keep the full conversation in your account.</span>
+            <strong id="authPointTitle3">Private advisor support</strong>
+            <span class="sub" id="authPointText3">Ask questions and keep the full conversation in your account.</span>
           </div>
         </li>
       </ul>
 
       <div class="auth-trust">
         <svg width="17" height="17" aria-hidden="true"><use href="#i-shield"/></svg>
-        <span>Bank-grade encryption. Your documents and conversations stay private to your account.</span>
+        <span id="authCopyTrust">Bank-grade encryption. Your documents and conversations stay private to your account.</span>
       </div>
     </section>
 
@@ -397,19 +505,41 @@
 
           <p class="auth-error" id="loginError" role="alert"></p>
         </form>
+        <div id="googleCustomerSignIn" class="google-auth-wrap" aria-label="Customer Google sign in">
+  <div class="google-auth-divider"><span>OR SIGN IN WITH</span></div>
+  <div class="google-auth-grid">
+    <div class="google-auth-option" aria-label="Continue with Google">
+      <div id="googleSignInButton" class="google-signin-button" aria-label="Continue with Google"></div>
+    </div>
+  </div>
+  <p class="google-auth-caption">Sign in securely with your Google account.</p>
+</div>
 
-        <div class="auth-help" id="forgotPanel" hidden>
-          <h3>Reset your password</h3>
-          <p>For your security, password resets are completed by our team after a quick identity check. Contact us and we will help you back in.</p>
-          <a class="btn btn-ghost btn-block" href="tel:+918886633119">
-            <svg width="15" height="15" aria-hidden="true"><use href="#i-phone"/></svg>
-            Call +91 88866 33119
-          </a>
-          <a class="btn btn-ghost btn-block" href="mailto:services@sobhakrita.com?subject=Password%20reset%20request">
-            <svg width="15" height="15" aria-hidden="true"><use href="#i-mail"/></svg>
-            Email services@sobhakrita.com
-          </a>
-          <p class="auth-hint" style="margin-top:10px">Include your registered mobile number so we can verify your account faster.</p>
+
+        <div class="auth-help auth-recovery-dialog" id="forgotPanel" role="dialog" aria-modal="true" aria-labelledby="recoveryDialogTitle" hidden>
+          <button class="recovery-close" type="button" id="recoveryClose" aria-label="Close password recovery">&times;</button>
+          <h3 id="recoveryDialogTitle">Reset your password</h3>
+          <p>We will send a six-digit verification code to your registered email address. The code is valid for 5 minutes.</p>
+          <form id="recoveryStartForm" class="auth-form" novalidate>
+            <div class="auth-field"><label for="recoveryIdentity">Registered email address</label><input id="recoveryIdentity" name="identity" type="email" autocomplete="email" required maxlength="190" placeholder="name@example.com"></div>
+            
+            <button class="btn btn-primary btn-block" type="submit" id="recoverySend"><span data-submit-label>Send code</span></button>
+            <p id="recoverySendingStatus" class="recovery-sending-status" role="status" aria-live="polite" hidden></p>
+          </form>
+          <div id="recoveryVerifyStep" hidden>
+            <p id="recoverySentMessage" class="auth-hint" aria-live="polite"></p>
+            <div class="auth-field"><label for="recoveryOtp">Six-digit verification code</label><input id="recoveryOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code"></div>
+            <p class="auth-hint">Code expires in <strong id="recoveryCountdown">05:00</strong></p>
+            <div class="recovery-actions"><button class="btn btn-primary" type="button" id="recoveryVerify">Verify</button><button class="btn btn-ghost" type="button" id="recoveryResend" disabled>Resend</button></div>
+
+          </div>
+          <form id="recoveryResetStep" class="auth-form" hidden novalidate>
+            <div class="auth-field"><label for="recoveryNewPassword">New password</label><input id="recoveryNewPassword" type="password" minlength="12" autocomplete="new-password" required placeholder="At least 12 characters"></div>
+            <div class="auth-field"><label for="recoveryConfirmPassword">Confirm new password</label><input id="recoveryConfirmPassword" type="password" minlength="12" autocomplete="new-password" required placeholder="Re-enter new password"></div>
+            <button class="btn btn-primary btn-block" type="submit" id="recoveryReset">Save new password</button>
+          </form>
+          <p id="recoveryError" class="auth-error" role="alert"></p>
+          <button class="auth-link" type="button" id="recoveryBack">Back to sign in</button>
         </div>
 
         <div class="auth-divider" id="signupDivider"><span>New to Sobhakrita?</span></div>
@@ -468,7 +598,7 @@
 
           <label class="auth-remember" style="align-items:flex-start">
             <input type="checkbox" name="consent" required>
-            <span>I agree to the <a href="terms-conditions.html">Terms &amp; Conditions</a> and <a href="privacy-policy.html">Privacy Policy</a>.</span>
+            <span>I agree to the <a href="/terms-and-conditions">Terms &amp; Conditions</a> and <a href="/privacy-policy">Privacy Policy</a>.</span>
           </label>
 
           <button class="btn btn-primary btn-block auth-submit" type="submit" id="signupSubmit">
@@ -478,6 +608,18 @@
 
           <p class="auth-error" id="signupError" role="alert"></p>
         </form>
+
+        <div id="googleCustomerSignup" class="google-auth-wrap" aria-label="Customer sign up with Google">
+          <div class="google-auth-divider"><span>OR SIGN UP WITH</span></div>
+          <div class="google-auth-grid">
+            <div class="google-auth-option" aria-label="Create account with Google">
+              <div id="googleSignupButton" class="google-signin-button" aria-label="Sign up with Google"></div>
+              <span class="google-auth-option-label">Google</span>
+            </div>
+          </div>
+          <p class="google-auth-caption">Create your account using your verified Google name and email. No password or mobile number required.</p>
+          <p class="google-auth-consent">By continuing, you agree to our <a href="/terms-and-conditions">Terms &amp; Conditions</a> and <a href="/privacy-policy">Privacy Policy</a>.</p>
+        </div>
 
         <div class="auth-divider"><span>Already registered?</span></div>
         <p class="auth-switch">Already have an account? <button class="auth-link" type="button" data-auth-mode="login">Sign in</button></p>
@@ -491,7 +633,7 @@
   </div>
 </main>
 
-<script src="assets/js/auth.js?v=20261120d" defer></script>
+<script src="assets/js/auth.js?v=20261123g" defer></script>
 <div class="float-actions no-print sfs-floating-stack" aria-label="Customer support options">
   <a class="fab fab-wa" href="https://wa.me/918886633119?text=Hi%20Sobhakrita%2C%20I%20would%20like%20to%20know%20more%20about%20a%20loan." aria-label="Chat with Sobhakrita on WhatsApp" rel="noopener" target="_blank">
     <svg width="23" height="23" aria-hidden="true"><use href="#i-whatsapp"/></svg>
@@ -571,7 +713,7 @@
   </section>
 </div>
 
-<script src="assets/js/main.js?v=20261118a" defer></script>
+<script src="assets/js/main.js?v=20261123c" defer></script>
 <script src="assets/js/sobhi-boot.js?v=20261118a" defer></script>
 <script src="/js/special-days-engine.js?v=2.1" defer></script>
 </body>

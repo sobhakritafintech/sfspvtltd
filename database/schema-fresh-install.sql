@@ -3,7 +3,7 @@
 -- Does NOT drop the database or unrelated tables.
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS=0;
-DROP TABLE IF EXISTS auth_sessions, chat_messages, chat_sessions, query_messages, queries, employee_payouts, leave_requests, employee_notifications, employee_exit_requests, application_assignment_history, documents, document_requests,
+DROP TABLE IF EXISTS notification_delivery_events, notification_outbox, notification_preferences, password_reset_otps, auth_sessions, chat_messages, chat_sessions, query_messages, queries, employee_payouts, leave_requests, employee_notifications, employee_exit_requests, application_assignment_history, documents, document_requests,
   application_history, notifications, audit_logs, applications, lenders, website_submissions, customers, employees;
 SET FOREIGN_KEY_CHECKS=1;
 
@@ -11,14 +11,15 @@ CREATE TABLE customers (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
  full_name VARCHAR(120) NOT NULL,
  email VARCHAR(190) NULL,
- phone VARCHAR(20) NOT NULL,
- password_hash VARCHAR(255) NOT NULL,
+ phone VARCHAR(20) NULL,
+ password_hash VARCHAR(255) NULL,
  is_active TINYINT(1) NOT NULL DEFAULT 1,
  email_verified_at DATETIME NULL,
+ google_sub VARCHAR(255) NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  last_login_at DATETIME NULL,
- UNIQUE KEY uq_customers_email (email), UNIQUE KEY uq_customers_phone (phone),
+ UNIQUE KEY uq_customers_email (email), UNIQUE KEY uq_customers_phone (phone), UNIQUE KEY uq_customers_google_sub (google_sub),
  KEY idx_customers_active (is_active)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

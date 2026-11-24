@@ -1,0 +1,13 @@
+'use strict';
+const fs = require('fs');
+const assert = require('assert');
+const js = fs.readFileSync('portal/portal.js', 'utf8');
+const css = fs.readFileSync('portal/portal.css', 'utf8');
+assert(js.includes('portal-business-overview-chart-grid'), 'Business Overview should have a dedicated chart grid');
+assert(js.includes('Employee business mix'), 'Business Overview should show employee contribution mix');
+assert(js.includes('Employee target status'), 'Business Overview should show target health');
+assert(js.includes('Top employees') && js.includes('Branch achievement') && js.includes('Regional achievement'), 'Business Overview should include ranked performance charts for all levels');
+assert(js.includes('Employee, branch and regional totals are different organisational views'), 'Business Overview should warn against adding overlapping roll-ups');
+assert(js.includes('conic-gradient') && js.includes('portal-business-chart-track'), 'Business Overview should render visual charts and target/achievement comparisons');
+assert(css.includes('.portal-business-donut-layout') && css.includes('@media(max-width:900px)'), 'Business charts should be responsive');
+console.log('Business overview elegant charts tests passed');

@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const portalJs = fs.readFileSync(path.join(__dirname, '..', 'portal', 'portal.js'), 'utf8');
+const portalCss = fs.readFileSync(path.join(__dirname, '..', 'portal', 'portal.css'), 'utf8');
+assert.match(portalJs, /function showPortalActionDialog\(/, 'shared in-app action dialog should exist');
+assert.match(portalJs, /data-toggle-employee.*?showPortalActionDialog/s, 'employee status changes should use the custom dialog');
+assert.match(portalJs, /data-branch-status.*?showPortalActionDialog/s, 'branch status changes should use the custom dialog');
+assert.match(portalJs, /data-region-status.*?showPortalActionDialog/s, 'region status changes should use the custom dialog');
+assert.match(portalJs, /showPortalActionDialog\(\{ title: `\$\{currentlyActive \? 'Deactivate' : 'Reactivate'\} lender`/, 'lender status changes should use the custom dialog');
+assert.match(portalJs, /requireReason:true/, 'employee status change should require a reason');
+assert.match(portalJs, /event\.key === 'Escape'/, 'dialog should close with Escape');
+assert.match(portalCss, /\.portal-action-dialog-backdrop/, 'custom action dialog should have overlay styling');
+assert.doesNotMatch(portalJs.match(/\$\$\('\[data-toggle-employee\]'[\s\S]*?\);/)[0], /window\.prompt|window\.alert|confirm\(/, 'employee status handler should not use browser-native popups');
+console.log('Custom status-change dialog checks passed.');

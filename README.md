@@ -49,6 +49,12 @@ Use the Node.js Application feature and select the folder containing `server.js`
 
 The first administrator is created from a trusted local terminal using `node node-admin.js` with `DB_*` and `SOBHAKRITA_INITIAL_ADMIN_*` environment variables. There is no public bootstrap endpoint. Temporary passwords must be changed at first login.
 
+## Password recovery and notifications
+
+See `NOTIFICATIONS-AND-PASSWORD-RECOVERY.md` for email-only OTP recovery and `GOOGLE-SIGNIN-EMAIL-ONLY-DEPLOYMENT.md` for Google-only customer sign-in and passwordless sign-up, legal URLs, environment variables, database migrations, and deployment checks.
+
+For an existing database, back it up and run `database/migration-auth-notifications.sql` once before deploying the updated Node.js application. Do not run the destructive `schema-fresh-install.sql` against production.
+
 ## Validation
 
 Run `npm test` and `node --check server.js`, `node --check node-api.js`, `node --check node-admin.js`, and `node --check portal/portal.js`. Live MySQL and GoDaddy end-to-end tests must still be run in the target environment; passing static checks does not prove production connectivity.

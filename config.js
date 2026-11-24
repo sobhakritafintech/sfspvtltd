@@ -1,4 +1,15 @@
 module.exports = {
+  security: {
+    passwordRecovery: {
+      emailOtpExpirySeconds: 300,
+      emailResendCooldownSeconds: 60,
+      emailMaxSendsPer24Hours: 5,
+      maxResendsPerChallenge: 4,
+      otpMaxVerificationAttempts: 5,
+      resetTokenExpirySeconds: 600
+    },
+    login: { maxInvalidPasswordAttempts: 3, lockDurationSeconds: 86400 }
+  },
   contactEmail: "services@sobhakrita.com",
   smtp: {
     host: "smtpout.secureserver.net",

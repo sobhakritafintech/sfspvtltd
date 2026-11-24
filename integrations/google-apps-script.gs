@@ -235,75 +235,11 @@ function sendAppsScriptNotifications(data) {
       "Our team will review your submission and contact you. This acknowledgement is not an approval, sanction, or insurance policy offer.";
     MailApp.sendEmail({to:data.fields.email,subject:"We received your Sobhakrita submission" + (data.appNumber ? " | " + data.appNumber : ""),body:ack});
   }
-  let smsSent = false;
-  if (isTrackedApplication && data.appNumber && data.fields.phone) {
-    try { smsSent = sendCustomerApplicationSms(data); }
-    catch (smsError) { console.error("Customer application SMS failed after persistence: " + smsError); }
-  }
-  return {emailSent:true,smsSent:smsSent};
+  // SMS messaging is intentionally disabled to avoid per-message costs.
+  return {emailSent:true,smsSent:false};
 }
 
-/**
- * Optional SMS gateway adapter. Configure CUSTOMER_SMS_WEBHOOK_URL in Apps Script
- * Script Properties. The endpoint must accept JSON {to,message,applicationNumber,status,type}
- * and return a 2xx response only when the provider accepts the message.
- * Keep provider credentials inside the gateway, never in browser code or the sheet.
- */
-function sendCustomerApplicationSms(data) {
-  const props = PropertiesService.getScriptProperties();
-  const webhook = String(props.getProperty("CUSTOMER_SMS_WEBHOOK_URL") || "").trim();
-  if (!webhook) return false;
-  const appType = data.tab === "Loan Applications" ? "loan" : "insurance";
-  const status = data.status || DEFAULT_STATUS;
-  const message = "Sobhakrita: Your " + appType + " application has been received. Application No: " + data.appNumber + ". Status: " + status + ". We will review and contact you. Track status on www.sobhakritafintech.com. This is not an approval.";
-  const apiKey = String(props.getProperty("CUSTOMER_SMS_WEBHOOK_SECRET") || "").trim();
-  const headers = {"Content-Type":"application/json"};
-  if (apiKey) headers["Authorization"] = "Bearer " + apiKey;
-  const response = UrlFetchApp.fetch(webhook, {
-    method:"post", contentType:"application/json", headers:headers,
-    payload:JSON.stringify({to:phoneDigits(data.fields.phone),message:message,applicationNumber:data.appNumber,status:status,type:appType}),
-    muteHttpExceptions:true
-  });
-  const code = response.getResponseCode();
-  if (code < 200 || code >= 300) throw new Error("SMS gateway returned HTTP " + code);
-  return true;
-}
-
-function lookupStatus(input) {
-  const applicationNumber = clean(input.applicationNumber,32).toUpperCase();
-  const phone = phoneDigits(input.phone);
-  if (!/^(SFSL|SFSI)\d{8,}$/.test(applicationNumber)) return {ok:true,found:false};
-  if (phone.length < 10 || phone.length > 15) return {ok:false,error:"Invalid mobile number."};
-  const tab = applicationNumber.indexOf("SFSL") === 0 ? "Loan Applications" : "Insurance Applications";
-  const sheet = getSheet(tab);
-  const rows = sheet.getDataRange().getDisplayValues();
-  if (rows.length < 2) return {ok:true,found:false};
-  const headers = rows[0];
-  const appCol = headers.indexOf("Application Number");
-  const phoneCol = headers.indexOf("Mobile Number");
-  const statusCol = headers.indexOf("Status");
-  const updatedCol = headers.indexOf("Last Updated");
-  for (let i=1;i<rows.length;i++) {
-    if (String(rows[i][appCol]).trim().toUpperCase() === applicationNumber &&
-        phoneDigits(rows[i][phoneCol]) === phone) {
-      return {ok:true,found:true,applicationType:tab === "Loan Applications" ? "loan" : "insurance",
-        applicationNumber:applicationNumber,status:ALLOWED_STATUSES.includes(rows[i][statusCol]) ? rows[i][statusCol] : "Received",
-        updatedAt:rows[i][updatedCol] || rows[i][1] || ""};
-    }
-  }
-  return {ok:true,found:false};
-}
-/** Optional staff helper: validate a status before updating a selected row. */
-function setApplicationStatus(applicationNumber, status) {
-  if (!ALLOWED_STATUSES.includes(status)) throw new Error("Invalid status value.");
-  const prefix = String(applicationNumber || "").toUpperCase().startsWith("SFSL") ? "SFSL" : "SFSI";
-  const tab = prefix === "SFSL" ? "Loan Applications" : "Insurance Applications";
-  const sheet = getSheet(tab);
-  const values = sheet.getDataRange().getDisplayValues();
-  for (let r=1;r<values.length;r++) if (values[r][0] === applicationNumber) {
-    sheet.getRange(r+1,3).setValue(status);
-    sheet.getRange(r+1,values[0].indexOf("Last Updated")+1).setValue(new Date());
-    return true;
-  }
+function sendCustomerApplicationSms() {
+  // SMS messaging is intentionally disabled to avoid per-message costs.
   return false;
 }

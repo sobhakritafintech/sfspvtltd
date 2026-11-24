@@ -1,0 +1,34 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const portal = read('portal/portal.js');
+const portalCss = read('portal/portal.css');
+const mainJs = read('assets/js/main.js');
+const publicCss = read('assets/css/style.css');
+const loan = read('enquiry.html');
+const insurance = read('insurance-enquiry.html');
+const home = read('index.html');
+const insuranceServices = read('insurance-services.html');
+assert.match(portal, /portal-bank-edit-form[\s\S]*name="accountHolder"[\s\S]*\$\{readonly\}/, 'bank detail inputs should render read-only when details exist');
+assert.match(portal, /id="bankDetailsActions" \$\{actions\}/, 'bank save/cancel actions should be hidden in view mode');
+assert.doesNotMatch(portal.slice(portal.indexOf('async function renderBankDetails'), portal.indexOf('async function renderPayout', portal.indexOf('async function renderBankDetails'))), /Saved bank account[\s\S]*portal-detail-grid/, 'bank details should not duplicate the input fields in a separate table');
+assert.match(portal, /event\.key !== 'Escape'/, 'Escape should be handled for portal dialogs');
+assert.match(portal, /closePayslipPreviewTop/, 'payslip preview should have a top-right close control');
+assert.match(portalCss, /portal-payslip-employee-grid\{padding:20px 22px 24px!important/, 'payslip metadata should have consistent inner spacing');
+assert.match(portalCss, /portal-bank-edit-form \.portal-input\[readonly\]/, 'readonly bank inputs should look like view-only fields');
+assert.match(mainJs, /\$\$\('\.apply-menu'\)/, 'all enquiry dropdown triggers should be wired, not only the header trigger');
+assert.match(home, /Start Enquiry[\s\S]*Loan enquiry[\s\S]*Insurance enquiry/, 'home page enquiry menu should offer both enquiry types');
+assert.match(insuranceServices, /Start an insurance enquiry/, 'insurance services CTA should use insurance wording');
+assert.match(insuranceServices, /href="insurance-enquiry\.html"/, 'insurance services CTA should lead to insurance enquiry');
+for (const [page, title] of [[loan, 'Seven clear steps from enquiry to disbursal'], [insurance, 'Seven clear steps from enquiry to policy']]) {
+  assert.match(page, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), 'enquiry page should retain the seven-step journey heading');
+  assert.equal((page.match(/class="journey-step(?:\s|")/g) || []).length, 7, 'each enquiry journey must display all seven steps');
+  assert.equal((page.match(/class="journey-count"/g) || []).length, 7, 'each journey step must display its numbered marker');
+  assert.match(page, /class="journey-note reveal"/, 'journey should retain its explanatory note');
+  assert.match(page, /enquiry-form-layout/, 'enquiry form and side information should use the responsive aligned layout');
+}
+assert.match(publicCss, /\.journey-rail\s*\{[\s\S]*?grid-template-columns:\s*repeat\(7,\s*minmax\(0,\s*1fr\)\)/, 'journey rail should display seven steps on wide screens');
+console.log('UI/UX follow-up refinement checks passed.');

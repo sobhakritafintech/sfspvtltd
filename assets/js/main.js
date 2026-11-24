@@ -101,31 +101,34 @@
     }
   });
 
-  /* Apply Now dropdown: click/touch, keyboard, and outside-click support */
-  var applyMenu = $(".apply-menu");
-  var applyButton = $("[data-apply-menu]");
-  if (applyMenu && applyButton) {
-    applyButton.addEventListener("click", function (event) {
+  /* Enquiry dropdowns: support every trigger (header, hero and CTA), hover, touch and keyboard. */
+  $$('.apply-menu').forEach(function (menu) {
+    var button = menu.querySelector('[data-apply-menu]');
+    if (!button) return;
+    button.addEventListener('click', function (event) {
       event.preventDefault();
-      var open = applyMenu.classList.toggle("is-open");
-      applyButton.setAttribute("aria-expanded", open ? "true" : "false");
+      var open = menu.classList.toggle('is-open');
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
-    document.addEventListener("click", function (event) {
-      if (!applyMenu.contains(event.target)) {
-        applyMenu.classList.remove("is-open");
-        applyButton.setAttribute("aria-expanded", "false");
-      }
-    });
-    applyButton.addEventListener("keydown", function (event) {
-      if (event.key === "ArrowDown") {
+    button.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown') {
         event.preventDefault();
-        applyMenu.classList.add("is-open");
-        applyButton.setAttribute("aria-expanded", "true");
-        var first = applyMenu.querySelector('[role="menuitem"]');
+        menu.classList.add('is-open');
+        button.setAttribute('aria-expanded', 'true');
+        var first = menu.querySelector('[role="menuitem"]');
         if (first) first.focus();
       }
     });
-  }
+  });
+  document.addEventListener('click', function (event) {
+    $$('.apply-menu.is-open').forEach(function (menu) {
+      if (!menu.contains(event.target)) {
+        menu.classList.remove('is-open');
+        var button = menu.querySelector('[data-apply-menu]');
+        if (button) button.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
 
   /* ---------------- 4. Active nav item ---------------- */
   var path = window.location.pathname.split("/").pop() || "index.html";
@@ -726,4 +729,87 @@
       setPaused(true);
     }
   });
-})();
+
+  /* ---------------- 16. Accessible image-card journey carousel ---------------- */
+  document.querySelectorAll('[data-journey-slider]').forEach(function (slider) {
+    var viewport = slider.querySelector('[data-journey-viewport]');
+    var track = slider.querySelector('[data-journey-track]');
+    var cards = track ? Array.prototype.slice.call(track.querySelectorAll('.journey-visual-card')) : [];
+    var prev = slider.querySelector('[data-journey-prev]');
+    var next = slider.querySelector('[data-journey-next]');
+    var current = slider.querySelector('[data-journey-current]');
+    var total = slider.querySelector('[data-journey-total]');
+    var dotsHost = slider.querySelector('[data-journey-dots]');
+    if (!viewport || !track || !cards.length || !prev || !next || !dotsHost) return;
+    var activePage = 0;
+    var pageOffsets = [];
+    var dots = [];
+    function visibleCount() {
+      if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) return 1;
+      if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) return 2;
+      return 3;
+    }
+    function rebuildPages(keepPosition) {
+      var oldPage = activePage;
+      var count = visibleCount();
+      var pages = Math.ceil(cards.length / count);
+      pageOffsets = [];
+      for (var p = 0; p < pages; p++) {
+        var firstIndex = p * count;
+        if (p === pages - 1) firstIndex = Math.max(0, cards.length - count);
+        pageOffsets.push(Math.max(0, cards[firstIndex].offsetLeft));
+      }
+      dotsHost.textContent = '';
+      dots = pageOffsets.map(function (_, index) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'journey-slider-dot';
+        dot.setAttribute('aria-label', 'Show journey group ' + String(index + 1).padStart(2, '0'));
+        dot.addEventListener('click', function () { goTo(index); });
+        dotsHost.appendChild(dot);
+        return dot;
+      });
+      if (total) total.textContent = String(pages).padStart(2, '0');
+      goTo(keepPosition ? Math.min(oldPage, pages - 1) : 0, true);
+    }
+    function renderState() {
+      if (current) current.textContent = String(activePage + 1).padStart(2, '0');
+      prev.disabled = activePage === 0;
+      next.disabled = activePage >= pageOffsets.length - 1;
+      dots.forEach(function (dot, index) {
+        if (index === activePage) dot.setAttribute('aria-current', 'step');
+        else dot.removeAttribute('aria-current');
+      });
+    }
+    function goTo(page, immediate) {
+      if (!pageOffsets.length) return;
+      activePage = Math.max(0, Math.min(pageOffsets.length - 1, page));
+      viewport.scrollTo({ left: pageOffsets[activePage], behavior: immediate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
+      renderState();
+    }
+    function updateState() {
+      if (!pageOffsets.length) return;
+      var best = 0, distance = Infinity;
+      pageOffsets.forEach(function (offset, index) {
+        var nextDistance = Math.abs(viewport.scrollLeft - offset);
+        if (nextDistance < distance) { distance = nextDistance; best = index; }
+      });
+      activePage = best;
+      renderState();
+    }
+    prev.addEventListener('click', function () { goTo(activePage - 1); });
+    next.addEventListener('click', function () { goTo(activePage + 1); });
+    viewport.addEventListener('scroll', updateState, { passive: true });
+    viewport.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowRight') { event.preventDefault(); goTo(activePage + 1); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(activePage - 1); }
+    });
+    var resizeFrame;
+    window.addEventListener('resize', function () {
+      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(function () { rebuildPages(true); });
+    });
+    rebuildPages(false);
+  });
+
+  })();

@@ -7,7 +7,7 @@ const portal = fs.readFileSync(path.join(root, 'portal/portal.js'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'node-api.js'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'database/migration-employee-team-leave-notifications-and-lenders.sql'), 'utf8');
 assert.match(portal, /portal-employee-profile-menu/, 'employee profile should have the customer-style account dropdown');
-assert.match(portal, /\['team', 'My Organisation'\]/, 'employee navigation should include Team');
+assert.match(portal, /\['team','Organisation Chart'\]/, 'organisation chart should be available under executive overview');
 assert.match(portal, /\['leave', 'My Time'\]/, 'employee navigation should include Leave');
 assert.match(portal, /async function renderTeam/, 'employee team and org chart view should exist');
 assert.match(portal, /async function renderLeave/, 'employee leave request view should exist');
