@@ -1,0 +1,21 @@
+/* Responsive special-day carousel with a consistent, compact banner height. */
+#special-day-root{display:none;width:100%;margin:0;padding:0;}
+#special-day-root.is-active{display:block;}
+.sd-banner-wrap,.sd-viewport{width:100%;margin:0;padding:0;border-radius:0;}
+.sd-viewport{position:relative;width:100%;height:clamp(250px,17.5vw,310px);overflow:hidden;background:#0b4443;isolation:isolate;}
+.sd-track{display:flex;width:100%;height:100%;transform:translateX(0);transition:transform var(--sd-transition,450ms) ease;will-change:transform;touch-action:pan-y;}
+.sd-slide{position:relative;flex:0 0 100%;width:100%;min-width:100%;height:100%;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0b4443;isolation:isolate;}
+/* Fill the fixed banner area consistently. Wide artwork is center-cropped rather than stretching the page vertically. */
+.sd-slide::before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--sd-image);background-size:cover;background-position:center;filter:blur(16px) brightness(.45);transform:scale(1.04);opacity:.65;}
+.sd-slide img{position:relative;z-index:1;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center center;display:block;}
+.sd-caption{position:absolute;inset:auto 0 0;padding:20px clamp(16px,4vw,56px) 16px;background:linear-gradient(transparent,rgba(4,20,31,.82));color:#fff;font-family:'Noto Sans Telugu','Plus Jakarta Sans',sans-serif;z-index:2;}
+.sd-caption h2{margin:0 0 4px;font-size:clamp(1rem,2vw,1.4rem);line-height:1.35;}
+.sd-caption p{margin:0;font-size:clamp(.82rem,1.4vw,1rem);line-height:1.5;}
+.sd-dots{position:absolute;right:16px;bottom:12px;display:flex;gap:7px;z-index:3;}
+.sd-dot{appearance:none;border:1px solid rgba(255,255,255,.7);padding:0;cursor:pointer;display:block;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.sd-dot.is-current{background:#fff;transform:scale(1.18);}
+.sd-dot:focus-visible{outline:2px solid #ffd27a;outline-offset:3px;}
+@media(min-width:1600px){.sd-viewport{height:300px;}}
+@media(min-width:601px) and (max-width:1000px){.sd-viewport{height:clamp(220px,25vw,270px);}}
+@media(max-width:600px){.sd-viewport{height:180px;}.sd-caption{padding:12px 14px 28px;}.sd-caption h2{font-size:1rem;}.sd-caption p{font-size:.8rem;}}
+@media(prefers-reduced-motion:reduce){.sd-track{transition:none!important;}}

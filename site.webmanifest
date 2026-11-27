@@ -27,9 +27,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Apply for a loan",
-      "short_name": "Apply",
-      "url": "./apply.html"
+      "name": "Send a loan enquiry",
+      "short_name": "Enquiry",
+      "url": "./enquiry.html"
     },
     {
       "name": "EMI calculator",

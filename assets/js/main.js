@@ -65,7 +65,7 @@
       closeNav();
       $$(".has-menu.is-open").forEach(function (m) {
         m.classList.remove("is-open");
-        var b = m.querySelector(".nav-link");
+        var b = m.querySelector(".nav-link, [data-apply-menu]");
         if (b) b.setAttribute("aria-expanded", "false");
       });
     }
@@ -101,6 +101,35 @@
     }
   });
 
+  /* Enquiry dropdowns: support every trigger (header, hero and CTA), hover, touch and keyboard. */
+  $$('.apply-menu').forEach(function (menu) {
+    var button = menu.querySelector('[data-apply-menu]');
+    if (!button) return;
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      var open = menu.classList.toggle('is-open');
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    button.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        menu.classList.add('is-open');
+        button.setAttribute('aria-expanded', 'true');
+        var first = menu.querySelector('[role="menuitem"]');
+        if (first) first.focus();
+      }
+    });
+  });
+  document.addEventListener('click', function (event) {
+    $$('.apply-menu.is-open').forEach(function (menu) {
+      if (!menu.contains(event.target)) {
+        menu.classList.remove('is-open');
+        var button = menu.querySelector('[data-apply-menu]');
+        if (button) button.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
   /* ---------------- 4. Active nav item ---------------- */
   var path = window.location.pathname.split("/").pop() || "index.html";
   if (path === "") path = "index.html";
@@ -108,8 +137,9 @@
   if (path === "index.html") navKey = "home";
   else if (/^(personal|business|home|mortgage|car|education|industrial)-loan\.html$/.test(path) || path === "loans.html") navKey = "loans";
   else if (path === "about.html") navKey = "about";
+  else if (path === "insurance-services.html" || path === "insurance-enquiry.html") navKey = "insurance";
   else if (path === "emi-calculator.html") navKey = "emi";
-  else if (path === "contact.html" || path === "book-a-call.html" || path === "apply.html") navKey = "contact";
+  else if (path === "contact.html" || path === "book-a-call.html" || path === "enquiry.html") navKey = "contact";
   else if (path === "careers.html") navKey = "careers";
   $$("[data-nav]").forEach(function (el) {
     if (el.getAttribute("data-nav") === navKey) {
@@ -452,6 +482,85 @@
     return ok;
   }
 
+  function resumeFilePayload(file) {
+    return file.arrayBuffer().then(function (buffer) {
+      var bytes = new Uint8Array(buffer);
+      var binary = "";
+      for (var offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 0x8000));
+      }
+      return { filename: file.name, size: file.size, content: btoa(binary) };
+    });
+  }
+
+  function initializeResumeDrop(zone) {
+    var input = zone.querySelector("[data-resume-file]");
+    var field = zone.closest(".field");
+    var error = field && field.querySelector(".field-error");
+    var filename = zone.querySelector("[data-resume-file-name]");
+    if (!input) return;
+
+    function validateFile(file) {
+      var extension = file && /\.([^.]+)$/.exec(file.name);
+      var allowed = extension && /^(pdf|doc|docx)$/i.test(extension[1]);
+      if (!file || !allowed || file.size > 5 * 1024 * 1024) {
+        if (input) input.value = "";
+        if (field) field.classList.add("has-error");
+        if (error) error.textContent = !allowed ? "Choose a PDF, DOC, or DOCX file." : "The CV must be 5 MB or smaller.";
+        if (filename) filename.textContent = "";
+        return false;
+      }
+      if (field) field.classList.remove("has-error");
+      if (error) error.textContent = "";
+      if (filename) filename.textContent = file.name + " (" + (file.size / (1024 * 1024)).toFixed(2) + " MB)";
+      return true;
+    }
+
+    input.addEventListener("change", function () {
+      if (input.files && input.files[0]) validateFile(input.files[0]);
+    });
+    ["dragenter", "dragover"].forEach(function (eventName) {
+      zone.addEventListener(eventName, function (event) {
+        event.preventDefault();
+        zone.classList.add("is-dragover");
+      });
+    });
+    ["dragleave", "dragend"].forEach(function (eventName) {
+      zone.addEventListener(eventName, function () { zone.classList.remove("is-dragover"); });
+    });
+    zone.addEventListener("drop", function (event) {
+      event.preventDefault();
+      zone.classList.remove("is-dragover");
+      var files = event.dataTransfer && event.dataTransfer.files;
+      if (!files || files.length !== 1 || !validateFile(files[0])) {
+        if (files && files.length > 1 && error) error.textContent = "Attach one CV file at a time.";
+        return;
+      }
+      var transfer = new DataTransfer();
+      transfer.items.add(files[0]);
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+
+  $$ ("[data-resume-drop]").forEach(initializeResumeDrop);
+
+  // The public Careers page uses the same vacancy register that HR manages in the ATS.
+  var careerJobSelect = document.querySelector("[data-career-job-select]");
+  if (careerJobSelect) {
+    fetch("/api/careers?action=jobs", { credentials: "same-origin" })
+      .then(function (response) { return response.json().then(function (body) { if (!response.ok || !body.ok) throw new Error(body.error || "Could not load vacancies."); return body; }); })
+      .then(function (body) {
+        var current = new URLSearchParams(window.location.search).get("jobId") || "";
+        careerJobSelect.innerHTML = '<option value="">Select a published job</option>' + (body.jobs || []).map(function (job) {
+          var option = document.createElement('option'); option.value = String(Number(job.id)); option.textContent = job.title + ' — ' + (job.location || 'Location to be discussed'); return option.outerHTML;
+        }).join("");
+        if (current && Array.from(careerJobSelect.options).some(function (option) { return option.value === current; })) careerJobSelect.value = current;
+        if (!(body.jobs || []).length) careerJobSelect.innerHTML = '<option value="">No published vacancies currently</option>';
+      })
+      .catch(function () { careerJobSelect.innerHTML = '<option value="">Vacancies temporarily unavailable — refresh to retry</option>'; });
+  }
+
   $$("[data-lead-form]").forEach(function (form) {
     var fields = $$(".field, .check-field", form);
     fields.forEach(function (field) {
@@ -487,34 +596,118 @@
       var hp = form.querySelector("[name='company_website']");
       if (hp && hp.value) return;
 
+      // Career applications use the ATS endpoint and send the resume as a real multipart file.
+      if (form.dataset.leadForm === "careers") {
+        var careerButton = form.querySelector("[type='submit']");
+        var careerError = form.querySelector("[data-submit-error]");
+        if (!careerError) { careerError = document.createElement("p"); careerError.className = "form-note form-submit-error"; careerError.setAttribute("data-submit-error", ""); careerError.setAttribute("role", "alert"); form.insertBefore(careerError, careerButton); }
+        careerError.textContent = "";
+        if (careerButton) { careerButton.disabled = true; careerButton.dataset.label = careerButton.innerHTML; careerButton.innerHTML = "Submitting application…"; }
+        var careerData = new FormData(form);
+        careerData.set("action", "apply");
+        var careerFirstName = String(careerData.get("firstName") || "").trim();
+        var careerLastName = String(careerData.get("lastName") || "").trim();
+        careerData.set("firstName", careerFirstName);
+        careerData.set("lastName", careerLastName);
+        careerData.set("fullName", [careerFirstName, careerLastName].filter(Boolean).join(" "));
+        careerData.set("mobile", careerData.get("phone") || "");
+        careerData.set("resumeLink", careerData.get("resume_link") || "");
+        careerData.set("coverNote", careerData.get("cover_note") || "");
+        fetch("/api/careers", { method: "POST", body: careerData, credentials: "same-origin" })
+          .then(function (response) { return response.json().catch(function () { return {}; }).then(function (body) { if (!response.ok || !body.ok) { var message = body.error || "We could not submit your application. Please try again."; if (body.code === "OPEN_APPLICATION") message += " Application number: " + (body.applicationNumber || "") + "; job: " + (body.jobProfile || "") + "; stage: " + (body.stage || "") + "."; throw new Error(message); } return body; }); })
+          .then(function (body) {
+            var card = form.closest(".form-card") || form.parentElement;
+            var success = card.querySelector(".form-success");
+            var reference = success && success.querySelector("[data-application-reference]");
+            if (reference) { reference.textContent = "Application number: " + body.applicationNumber + " · Job profile: " + body.jobProfile + ". Keep this reference for future enquiries."; reference.hidden = false; }
+            form.style.display = "none";
+            if (success) { success.classList.add("is-visible"); success.setAttribute("tabindex", "-1"); success.focus({ preventScroll: true }); success.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }); }
+            form.reset();
+            if (careerJobSelect) careerJobSelect.value = "";
+            var fileLabel = form.querySelector("[data-resume-file-name]"); if (fileLabel) fileLabel.textContent = "";
+          })
+          .catch(function (error) { careerError.textContent = error.message || "We could not submit your application. Please try again."; })
+          .finally(function () { if (careerButton) { careerButton.disabled = false; careerButton.innerHTML = careerButton.dataset.label; } });
+        return;
+      }
+
       var btn = form.querySelector("[type='submit']");
       if (btn) { btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.innerHTML = "Sending…"; }
+      var submitError = form.querySelector("[data-submit-error]");
+      if (!submitError) {
+        submitError = document.createElement("p");
+        submitError.className = "form-note form-submit-error";
+        submitError.setAttribute("data-submit-error", "");
+        submitError.setAttribute("role", "alert");
+        if (btn) form.insertBefore(submitError, btn);
+        else form.appendChild(submitError);
+      }
+      submitError.textContent = "";
 
-      /* ------------------------------------------------------------------
-         INTEGRATION POINT
-         This static build shows a local success message. To receive leads,
-         POST the form to your CRM / Google Apps Script / Formspree endpoint:
+      var requestId = form.dataset.requestId || ((window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2)));
+      form.dataset.requestId = requestId;
+      var formFields = {};
+      new FormData(form).forEach(function (value, name) {
+        if (typeof value === "string") formFields[name] = value;
+      });
+      // Preserve campaign attribution from the landing URL for source analytics.
+      // Only attribution parameters/referrer are added; no customer form values are changed.
+      var attributionParams = new URLSearchParams(window.location.search || "");
+      ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"].forEach(function (key) {
+        var value = attributionParams.get(key);
+        if (value) formFields[key] = value.slice(0, 160);
+      });
+      if (!formFields.referrer && document.referrer) formFields.referrer = document.referrer.slice(0, 500);
+      var fileInput = form.querySelector("[data-resume-file]");
+      var selectedFile = fileInput && fileInput.files && fileInput.files[0];
+      var attachmentPromise = selectedFile ? resumeFilePayload(selectedFile) : Promise.resolve(null);
 
-         fetch("https://your-endpoint.example", {
-           method: "POST",
-           body: new FormData(form)
-         }).finally(showSuccess);
+      attachmentPromise.then(function (attachment) {
+        return fetch("/api/forms/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            formType: form.dataset.leadForm,
+            type: form.dataset.applicationType || (form.dataset.leadForm === "application" || form.dataset.leadForm === "callback" ? "loan" : form.dataset.leadForm === "insuranceApplication" ? "insurance" : "other"),
+            requestId: requestId,
+            page: window.location.pathname,
+            fields: formFields,
+            attachment: attachment
+          })
+        });
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (body) {
+          if (!response.ok || !body.ok || (!body.persisted && !body.emailSent)) {
+            throw new Error(body.error || "We could not submit your request. Please try again or contact us by phone or email.");
+          }
 
-         See README.md → "Connecting the forms".
-      ------------------------------------------------------------------ */
-      setTimeout(function () {
-        var card = form.closest(".form-card") || form.parentElement;
-        var success = card.querySelector(".form-success");
-        form.style.display = "none";
-        if (success) {
-          success.classList.add("is-visible");
-          success.setAttribute("tabindex", "-1");
-          success.focus({ preventScroll: true });
-          success.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-        }
+          var card = form.closest(".form-card") || form.parentElement;
+          var success = card.querySelector(".form-success");
+          form.style.display = "none";
+          if (success) {
+            var reference = success.querySelector("[data-application-reference]");
+            if (reference) {
+              if (body.applicationNumber) {
+                var currentStatus = body.status || "Received";
+                reference.textContent = "Application submitted successfully. Application number: " + body.applicationNumber + ". Current status: " + currentStatus + ". " + (body.smsSent ? "We have sent your application number and status to your registered mobile number." : "Please keep this application number for status enquiries. Mobile SMS confirmation is not available until the SMS gateway is configured.");
+                reference.hidden = false;
+              } else {
+                reference.hidden = true;
+              }
+            }
+            success.classList.add("is-visible");
+            success.setAttribute("tabindex", "-1");
+            success.focus({ preventScroll: true });
+            success.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+          }
+          form.reset();
+          delete form.dataset.requestId;
+        });
+      }).catch(function (error) {
+        submitError.textContent = error.message || "We could not submit your request. Please try again or contact us by phone or email.";
+      }).finally(function () {
         if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.label; }
-        form.reset();
-      }, 750);
+      });
     });
   });
 
@@ -595,4 +788,87 @@
       setPaused(true);
     }
   });
-})();
+
+  /* ---------------- 16. Accessible image-card journey carousel ---------------- */
+  document.querySelectorAll('[data-journey-slider]').forEach(function (slider) {
+    var viewport = slider.querySelector('[data-journey-viewport]');
+    var track = slider.querySelector('[data-journey-track]');
+    var cards = track ? Array.prototype.slice.call(track.querySelectorAll('.journey-visual-card')) : [];
+    var prev = slider.querySelector('[data-journey-prev]');
+    var next = slider.querySelector('[data-journey-next]');
+    var current = slider.querySelector('[data-journey-current]');
+    var total = slider.querySelector('[data-journey-total]');
+    var dotsHost = slider.querySelector('[data-journey-dots]');
+    if (!viewport || !track || !cards.length || !prev || !next || !dotsHost) return;
+    var activePage = 0;
+    var pageOffsets = [];
+    var dots = [];
+    function visibleCount() {
+      if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) return 1;
+      if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) return 2;
+      return 3;
+    }
+    function rebuildPages(keepPosition) {
+      var oldPage = activePage;
+      var count = visibleCount();
+      var pages = Math.ceil(cards.length / count);
+      pageOffsets = [];
+      for (var p = 0; p < pages; p++) {
+        var firstIndex = p * count;
+        if (p === pages - 1) firstIndex = Math.max(0, cards.length - count);
+        pageOffsets.push(Math.max(0, cards[firstIndex].offsetLeft));
+      }
+      dotsHost.textContent = '';
+      dots = pageOffsets.map(function (_, index) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'journey-slider-dot';
+        dot.setAttribute('aria-label', 'Show journey group ' + String(index + 1).padStart(2, '0'));
+        dot.addEventListener('click', function () { goTo(index); });
+        dotsHost.appendChild(dot);
+        return dot;
+      });
+      if (total) total.textContent = String(pages).padStart(2, '0');
+      goTo(keepPosition ? Math.min(oldPage, pages - 1) : 0, true);
+    }
+    function renderState() {
+      if (current) current.textContent = String(activePage + 1).padStart(2, '0');
+      prev.disabled = activePage === 0;
+      next.disabled = activePage >= pageOffsets.length - 1;
+      dots.forEach(function (dot, index) {
+        if (index === activePage) dot.setAttribute('aria-current', 'step');
+        else dot.removeAttribute('aria-current');
+      });
+    }
+    function goTo(page, immediate) {
+      if (!pageOffsets.length) return;
+      activePage = Math.max(0, Math.min(pageOffsets.length - 1, page));
+      viewport.scrollTo({ left: pageOffsets[activePage], behavior: immediate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
+      renderState();
+    }
+    function updateState() {
+      if (!pageOffsets.length) return;
+      var best = 0, distance = Infinity;
+      pageOffsets.forEach(function (offset, index) {
+        var nextDistance = Math.abs(viewport.scrollLeft - offset);
+        if (nextDistance < distance) { distance = nextDistance; best = index; }
+      });
+      activePage = best;
+      renderState();
+    }
+    prev.addEventListener('click', function () { goTo(activePage - 1); });
+    next.addEventListener('click', function () { goTo(activePage + 1); });
+    viewport.addEventListener('scroll', updateState, { passive: true });
+    viewport.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowRight') { event.preventDefault(); goTo(activePage + 1); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(activePage - 1); }
+    });
+    var resizeFrame;
+    window.addEventListener('resize', function () {
+      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(function () { rebuildPages(true); });
+    });
+    rebuildPages(false);
+  });
+
+  })();
