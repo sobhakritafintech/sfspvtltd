@@ -7,6 +7,11 @@ const path = require("node:path");
 // Load a local .env file without a third-party dependency. Real process environment
 // variables always win; .env is ignored by Git and must never be committed.
 (function loadLocalEnv() {
+  // GoDaddy injects environment variables through the Node.js application settings.
+  // Never read a deployed .env file in production; this prevents local credentials
+  // from silently filling missing hosting settings. Host-provided DB_* values win.
+  if (String(process.env.NODE_ENV || "").toLowerCase() === "production") return;
+  if (["DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD"].some((key) => String(process.env[key] || "").trim())) return;
   const envPath = path.join(__dirname, ".env");
   if (!fs.existsSync(envPath)) return;
   for (const rawLine of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {

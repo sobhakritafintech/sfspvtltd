@@ -12,8 +12,8 @@ const logger = require('./logger');
 const CONFIG = require('./config');
 const notificationService = require('./services/notification-service');
 
-// Read ignored local .env for CLI scripts too; host-provided environment values take precedence.
-(function loadLocalEnv(){const envPath=path.join(__dirname,'.env');if(!fs.existsSync(envPath))return;for(const raw of fs.readFileSync(envPath,'utf8').split(/\r?\n/)){const line=raw.trim();if(!line||line.startsWith('#'))continue;const m=line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);if(!m||Object.prototype.hasOwnProperty.call(process.env,m[1]))continue;let v=m[2].trim();if((v.startsWith('\"')&&v.endsWith('\"'))||(v.startsWith("'")&&v.endsWith("'")))v=v.slice(1,-1);process.env[m[1]]=v;}})();
+// Local-only .env support for development/CLI. GoDaddy environment variables are authoritative.
+(function loadLocalEnv(){if(String(process.env.NODE_ENV||'').toLowerCase()==='production')return;if(['DB_HOST','DB_NAME','DB_USER','DB_PASSWORD'].some(k=>String(process.env[k]||'').trim()))return;const envPath=path.join(__dirname,'.env');if(!fs.existsSync(envPath))return;for(const raw of fs.readFileSync(envPath,'utf8').split(/\r?\n/)){const line=raw.trim();if(!line||line.startsWith('#'))continue;const m=line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);if(!m||Object.prototype.hasOwnProperty.call(process.env,m[1]))continue;let v=m[2].trim();if((v.startsWith('\"')&&v.endsWith('\"'))||(v.startsWith("'")&&v.endsWith("'")))v=v.slice(1,-1);process.env[m[1]]=v;}})();
 const GOOGLE_JWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 // Public OAuth web client ID supplied for the Sobhakrita website; env var can override it.
 const GOOGLE_CLIENT_ID = String(process.env.GOOGLE_CLIENT_ID || '1098334157600-mj14ts4c4tt4at4s19bnr1se8tlkne3h.apps.googleusercontent.com').trim();
