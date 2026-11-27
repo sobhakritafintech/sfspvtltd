@@ -8,8 +8,10 @@ const path = require("node:path");
 // variables always win; .env is ignored by Git and must never be committed.
 (function loadLocalEnv() {
   // GoDaddy injects environment variables through the Node.js application settings.
-  // Never read a deployed .env file in production; this prevents local credentials
-  // from silently filling missing hosting settings. Host-provided DB_* values win.
+  // NODE_ENV is reserved on some hosts, so it is deliberately NOT required here.
+  // If hosting database settings are present, never load a local .env file: this
+  // prevents local credentials/secrets from filling missing production settings.
+  // NODE_ENV=production remains supported where a host permits it.
   if (String(process.env.NODE_ENV || "").toLowerCase() === "production") return;
   if (["DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD"].some((key) => String(process.env[key] || "").trim())) return;
   const envPath = path.join(__dirname, ".env");
@@ -1693,7 +1695,7 @@ const server = http.createServer((req, res) => {
 
 if (require.main === module) {
   server.listen(PORT, () => {
-    logger.info("server.started", { port: PORT, nodeEnv: process.env.NODE_ENV || "development" });
+    logger.info("server.started", { port: PORT, nodeEnv: process.env.NODE_ENV || (process.env.DB_HOST ? "hosting-default" : "development") });
     // Run offboarding due-date and 24-hour credential cleanup checks at startup and every five minutes.
     nodeApi.processEmployeeOffboarding().catch(error => logger.error("employee.offboarding.runner.failed", { error: error.message }));
     const offboardingTimer = setInterval(() => nodeApi.processEmployeeOffboarding().catch(error => logger.error("employee.offboarding.runner.failed", { error: error.message })), 5 * 60 * 1000);
