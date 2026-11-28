@@ -1,22 +1,25 @@
 # Sobhakrita Fintech Solutions — Node.js + MySQL
 
-This project is deployed as **one Node.js application**. PHP is not required. The Node.js server serves the public website, customer/employee/admin portal, and backend APIs. MySQL stores accounts, applications, assignments, documents metadata, queries, notifications, and audit records.
+This is a single CommonJS Node.js application. PHP is not required. The Node.js server serves the public website, customer/employee/admin portals and backend APIs. MySQL stores accounts, applications, assignments, document metadata, queries, notifications and audit records.
 
 ## Architecture
 
-- `server.js` — Node.js HTTP server, public pages, existing contact/chat functionality, and dynamic banners.
-- `node-api.js` — Node.js portal APIs, MySQL access, sessions, authentication, authorization, application/query/document operations.
-- `node-admin.js` — trusted-terminal-only first administrator setup.
-- `database/SFS-COMPLETE-FRESH-INSTALL.sql` — destructive fresh schema installer. Drops only the listed Sobhakrita application tables, not the database itself.
-- `database/INSERT-MANAGING-DIRECTOR.sql` — optional single-statement seed for Shalini Peddineni; replace the email and phone placeholders before executing.
-- `portal/` — customer, employee, and administrator pages.
-- `private-storage/` — private uploaded documents; keep outside public hosting when the GoDaddy account permits it.
+- `server.js` — native Node.js HTTP server, public pages, website forms, chat routes, dynamic banners and scheduled worker startup.
+- `node-api.js` — portal APIs, MySQL access, sessions, authentication, authorization, application/query/document operations, employee/HR/recruitment and lead workflows.
+- `node-admin.js` — trusted-terminal-only first administrator setup; no public bootstrap endpoint.
+- `config.js`, `.env.example` — shared configuration and safe environment template.
+- `logger.js` — structured logging.
+- `sobhi-customer.js`, `data/chat-faqs.txt` — customer assistant FAQ and conversation logic.
+- `services/notification-service.js` — email delivery and transactional notification outbox.
+- `portal/` — customer, employee and administrator pages.
+- `private-storage/` — empty folder placeholders. Production requires a persistent private path configured through `SOBHAKRITA_UPLOAD_DIR`.
+- `godaddy_complete.sql` — the only SQL file in this prepared package.
 
-Account tables are `customers` and `employees`. Employee roles are `employee` and `admin`. There is no `users`, `staff_users`, or `staff_accounts` account table.
+Account tables are `customers` and `employees`. Employee roles are `employee` and `admin`.
 
-## Environment variables
+## Environment
 
-Configure these in GoDaddy's Node.js application settings and locally in an ignored `.env` file:
+Configure these in GoDaddy secrets/environment settings or in a local ignored `.env` file:
 
 ```dotenv
 DB_HOST=your-mysql-host
@@ -27,39 +30,45 @@ DB_PASSWORD=your-database-password
 NODE_ENV=production
 ```
 
-Never commit `.env`, credentials, or real customer documents. The application reads the `DB_*` names shown above.
+See `.env.example` for the complete list, including cryptographic keys, SMTP, private storage and worker settings. Never upload `.env` or commit real credentials.
 
-## Windows quick start
+## Database
 
-1. Install Node.js LTS and MySQL 8 or compatible MariaDB.
-2. Extract the ZIP and open PowerShell in the extracted `sfspvtltd` folder.
-3. Run `npm install`.
-4. Create a dedicated local database and import `database/SFS-COMPLETE-FRESH-INSTALL.sql` using MySQL Workbench.
-5. Copy `.env.example` to `.env` and fill in local DB values.
-6. Run `npm start`, then open `http://localhost:3000`.
-7. Follow `FIRST-ADMIN-SETUP.md` to create the first administrator.
-8. Run the production smoke checks in `GODADDY-DEPLOYMENT.md` after deployment. The QA test suite is excluded from the production ZIP.
+`godaddy_complete.sql` is a consolidated clean-install script for a **new empty dedicated database**. It contains 59 tables, source export data and required default reference records. It is not an in-place upgrade script and must not be imported over a live database. The original source SQL files were intentionally consolidated and removed from the prepared deployment package so there is exactly one SQL file.
 
-See `LOCAL-SETUP-WINDOWS.md` for exact local setup instructions.
+Confirm the GoDaddy MySQL engine/version before import. Recommended target: MySQL 8.0.16+ with InnoDB. The application uses JSON functions and `FOR UPDATE SKIP LOCKED`.
+
+## Local quick start
+
+1. Install Node.js 22 and MySQL 8.0.16+.
+2. Extract the project and open a terminal in the folder containing `server.js` and `package.json`.
+3. Run `npm ci`.
+4. Create an empty local database and import `godaddy_complete.sql`.
+5. Copy `.env.example` to `.env`; set the local DB credentials and required keys.
+6. Set `ENABLE_BACKGROUND_JOBS=true` only if you intentionally want to test scheduled tasks locally.
+7. Run `npm start` and open `http://localhost:3000`.
+8. Follow `FIRST-ADMIN-SETUP.md` only if the imported database has no existing administrator.
+
+See `LOCAL-SETUP-WINDOWS.md` for detailed Windows instructions.
 
 ## GoDaddy deployment
 
-Use the Node.js Application feature and select the folder containing `server.js` as the application root. Configure the five `DB_*` variables in the hosting environment. Import the schema into the dedicated Sobhakrita database using GoDaddy's Import SQL interface. Restart/redeploy the Node.js app after changing environment variables. See `GODADDY-DEPLOYMENT.md`. For a safe reversal plan, see `ROLLBACK-AND-RECOVERY.md`.
+See `GODADDY_DEPLOYMENT_GUIDE.md`. Confirm whether the account uses the new GoDaddy Node.js Hosting product or legacy cPanel Node.js Application Manager. Configure the correct environment variables, import the SQL into an empty database, configure persistent private storage, then deploy and verify the application.
 
-## First administrator
+## Important production notes
 
-The first administrator is created from a trusted local terminal using `node node-admin.js` with `DB_*` and `SOBHAKRITA_INITIAL_ADMIN_*` environment variables. There is no public bootstrap endpoint. Temporary passwords must be changed at first login.
+- The original uploaded `.env` and `.env.example` contained credential-like values. The prepared package excludes `.env` and replaces `.env.example` with placeholders. Rotate exposed DB/SMTP credentials. Do not rotate PII/HMAC keys blindly if existing data depends on them; follow the key-rotation warning in `COMPATIBILITY_REPORT.md`.
+- The supplied ZIP does not contain actual uploaded document binaries. Restore those files from the original private storage backup, preserving stored filenames.
+- Production document operations require `SOBHAKRITA_UPLOAD_DIR` to point to persistent private storage. Do not use `public/assets` for personal documents.
+- `ENABLE_BACKGROUND_JOBS` defaults to false. Enable it only on the single production worker; keep it false in GoDaddy preview.
+- No live MySQL import or GoDaddy end-to-end test was performed in this environment. Complete `POST_DEPLOYMENT_CHECKLIST.md` before go-live.
 
-## Password recovery and notifications
+## Audit documents
 
-Email-only OTP recovery and Google sign-in are supported by the current Node.js API. Configure the corresponding secrets and Google client ID in GoDaddy environment settings.
-
-The consolidated SQL is for a new or intentionally reset dedicated Sobhakrita database only. It drops and recreates Sobhakrita-owned application tables. Do not import it into a database containing records you need to preserve.
-
-## Validation
-
-Run `node --check server.js`, `node --check node-api.js`, `node --check node-admin.js`, and `node --check portal/portal.js`. Live MySQL and GoDaddy end-to-end tests must still be run in the target environment; passing static checks does not prove production connectivity.
-
-## Account reference details (KYC and employee bank details)
-
-The fresh-install SQL includes `account_reference_details`. The portal stores entered Aadhaar and employee bank details only as encrypted account-reference data; it does not call UIDAI, a bank, NPCI, or an OTP provider and does not verify ownership or authenticity. Encryption uses `APPLICATION_PII_ENCRYPTION_KEY`. Keep that key configured and backed up securely. These values are sensitive personal/financial information; restrict database access and use HTTPS.
+- `PROJECT_INVENTORY.md`
+- `COMPATIBILITY_REPORT.md`
+- `DATABASE_AUDIT.md`
+- `CODE_CHANGES.md`
+- `GODADDY_DEPLOYMENT_GUIDE.md`
+- `POST_DEPLOYMENT_CHECKLIST.md`
+- `ROLLBACK-AND-RECOVERY.md`

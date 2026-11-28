@@ -7,13 +7,6 @@ const path = require("node:path");
 // Load a local .env file without a third-party dependency. Real process environment
 // variables always win; .env is ignored by Git and must never be committed.
 (function loadLocalEnv() {
-  // GoDaddy injects environment variables through the Node.js application settings.
-  // NODE_ENV is reserved on some hosts, so it is deliberately NOT required here.
-  // If hosting database settings are present, never load a local .env file: this
-  // prevents local credentials/secrets from filling missing production settings.
-  // NODE_ENV=production remains supported where a host permits it.
-  if (String(process.env.NODE_ENV || "").toLowerCase() === "production") return;
-  if (["DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD"].some((key) => String(process.env[key] || "").trim())) return;
   const envPath = path.join(__dirname, ".env");
   if (!fs.existsSync(envPath)) return;
   for (const rawLine of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
@@ -34,7 +27,12 @@ const CONFIG = require("./config");
 const nodeApi = require("./node-api");
 
 const ROOT = __dirname;
-const PORT = process.env.PORT || 3000;
+// GoDaddy supplies PORT as a string. Convert it to a number: net.Server.listen("3000")
+// is interpreted as a Unix socket path, not TCP port 3000.
+const PORT = Number.parseInt(process.env.PORT || "3000", 10);
+if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) {
+  throw new Error("PORT must be a valid TCP port number.");
+}
 const DATA_DIR = path.join(ROOT, "data");
 const LEAD_FILE = path.join(DATA_DIR, "chat-leads.jsonl");
 const CONTACT_EMAIL = CONFIG.contactEmail;
@@ -571,7 +569,9 @@ function getDbPool() {
   dbPool = mysql.createPool({
     host: process.env.DB_HOST, database: process.env.DB_NAME, user: process.env.DB_USER,
     password: process.env.DB_PASSWORD, port: Number(process.env.DB_PORT || 3306),
-    waitForConnections: true, connectionLimit: 5, queueLimit: 0,
+    waitForConnections: true,
+    connectionLimit: Math.max(1, Math.min(5, Number.parseInt(process.env.DB_WEB_POOL_SIZE || "2", 10) || 2)),
+    queueLimit: 25, connectTimeout: 10000, enableKeepAlive: true, keepAliveInitialDelay: 0,
     charset: "utf8mb4", timezone: "+00:00", decimalNumbers: true
   });
   return dbPool;
@@ -1695,23 +1695,31 @@ const server = http.createServer((req, res) => {
 
 if (require.main === module) {
   server.listen(PORT, () => {
-    logger.info("server.started", { port: PORT, nodeEnv: process.env.NODE_ENV || (process.env.DB_HOST ? "hosting-default" : "development") });
-    // Run offboarding due-date and 24-hour credential cleanup checks at startup and every five minutes.
-    nodeApi.processEmployeeOffboarding().catch(error => logger.error("employee.offboarding.runner.failed", { error: error.message }));
-    const offboardingTimer = setInterval(() => nodeApi.processEmployeeOffboarding().catch(error => logger.error("employee.offboarding.runner.failed", { error: error.message })), 5 * 60 * 1000);
-    offboardingTimer.unref();
-    // Drain transactional notification jobs from the MySQL outbox.
-    const notificationTimer = setInterval(() => nodeApi.processNotificationOutbox().catch(error => logger.error("notification.outbox.runner.failed", { error: error.message })), 15000);
-    notificationTimer.unref();
-    nodeApi.processNotificationOutbox().catch(error => logger.error("notification.outbox.initial.failed", { error: error.message }));
-    // Keep lead SLA escalation, overdue alerts, reassignment and follow-up reminders current.
-    nodeApi.processLeadOperations().catch(error => logger.error("lead.operations.initial.failed", { error: error.message }));
-    const leadOperationsTimer = setInterval(() => nodeApi.processLeadOperations().catch(error => logger.error("lead.operations.runner.failed", { error: error.message })), 5 * 60 * 1000);
-    leadOperationsTimer.unref();
-    // Deliver MD-authorized daily, weekly and monthly report schedules at minute-level precision.
-    nodeApi.processLeadManagementReports().catch(error => logger.error("lead.reports.initial.failed", { error: error.message }));
-    const leadReportsTimer = setInterval(() => nodeApi.processLeadManagementReports().catch(error => logger.error("lead.reports.runner.failed", { error: error.message })), 60 * 1000);
-    leadReportsTimer.unref();
+    logger.info("server.started", { port: PORT, nodeEnv: process.env.NODE_ENV || "development" });
+    // GoDaddy preview and publish variants may share one database. Run scheduled
+    // workers only in the explicitly enabled production variant to avoid duplicate
+    // emails, reminders, offboarding actions, and scheduled reports.
+    const workersEnabled = /^(1|true|yes)$/i.test(String(process.env.ENABLE_BACKGROUND_JOBS || "false"));
+    if (workersEnabled) {
+      // Run offboarding due-date and 24-hour credential cleanup checks at startup and every five minutes.
+      nodeApi.processEmployeeOffboarding().catch(error => logger.error("employee.offboarding.runner.failed", { error: error.message }));
+      const offboardingTimer = setInterval(() => nodeApi.processEmployeeOffboarding().catch(error => logger.error("employee.offboarding.runner.failed", { error: error.message })), 5 * 60 * 1000);
+      offboardingTimer.unref();
+      // Drain transactional notification jobs from the MySQL outbox.
+      const notificationTimer = setInterval(() => nodeApi.processNotificationOutbox().catch(error => logger.error("notification.outbox.runner.failed", { error: error.message })), 15000);
+      notificationTimer.unref();
+      nodeApi.processNotificationOutbox().catch(error => logger.error("notification.outbox.initial.failed", { error: error.message }));
+      // Keep lead SLA escalation, overdue alerts, reassignment and follow-up reminders current.
+      nodeApi.processLeadOperations().catch(error => logger.error("lead.operations.initial.failed", { error: error.message }));
+      const leadOperationsTimer = setInterval(() => nodeApi.processLeadOperations().catch(error => logger.error("lead.operations.runner.failed", { error: error.message })), 5 * 60 * 1000);
+      leadOperationsTimer.unref();
+      // Deliver MD-authorized daily, weekly and monthly report schedules at minute-level precision.
+      nodeApi.processLeadManagementReports().catch(error => logger.error("lead.reports.initial.failed", { error: error.message }));
+      const leadReportsTimer = setInterval(() => nodeApi.processLeadManagementReports().catch(error => logger.error("lead.reports.runner.failed", { error: error.message })), 60 * 1000);
+      leadReportsTimer.unref();
+    } else {
+      logger.info("server.background_jobs.disabled", { reason: "ENABLE_BACKGROUND_JOBS is not true" });
+    }
     console.log(`Sobha Krita website: http://localhost:${PORT}`);
     console.log("Press Ctrl+C to stop.");
   });

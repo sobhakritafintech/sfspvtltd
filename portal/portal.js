@@ -638,10 +638,10 @@
           <p class="portal-side-label">Portal navigation</p>
           <nav aria-label="Portal navigation">
             ${(role !== 'customer' && isHrUser() ? [
-              ['My Details', [['personal-information','Personal Details'],['team','Organisation Chart']]],
+              ['My Details', [['personal-information','Personal Details']]],
               ['My Employment', [['employment','Employment Details'],['my-documents','My Documents'],['self-exit','Exit Formalities']]],
               ['My Account & Verification', [['kyc','KYC & Security'],['change-password','Change Password']]],
-              ['People Management', [['organization-management','Employee Directory'],['employee-create','Add Employee'],['employee-onboarding','Onboarding Approvals'],['exit-formalities','Employee Exit Formalities']]],
+              ['People Management', [['team','Organisation Chart'],['organization-management','Employee Directory'],['employee-create','Add Employee'],['employee-onboarding','Onboarding Approvals'],['exit-formalities','Employee Exit Formalities']]],
               ['Career Management', [['career-job-create','Job Vacancy Creation'],['career-job-postings','Job Postings'],['career-candidate-directory','Candidate Search & History']]],
               ['My Time', [['my-time','My Time'],['leave','My Leaves']]],
               ['Company Policies', [['leave-policy','Leave Policy'],['holidays','Holiday Calendar']]],
@@ -649,7 +649,7 @@
               ['Payroll & Rewards', [['payout','Payroll & Payouts']]]
             ] : role === 'employee' ? [
               ['Personal', [['profile','My Profile']]],
-              ...(['Managing Director','Regional Manager','Branch Manager'].includes(user?.designation)?[['Analytics', [['application-analytics','Leads Analytics'],['request-analytics','Request Analytics'],['team','Organisation Chart']]]]:[]),
+              ...(['Managing Director','Regional Manager','Branch Manager'].includes(user?.designation)?[['Analytics', [['application-analytics','Leads Analytics'],['request-analytics','Request Analytics']]]]:[]),
               ...(user?.designation==='Managing Director' ? [
                 ['Lead Inventory', [['lead-inventory','Lead Inventory'],['lead-intelligence','Lead Intelligence'],['managed-leads','Team Lead Allocation']]],
                 ['Company-wide Lead Governance', [['lead-sla','SLA Policies'],['lead-allocation','Lead Allocation Policy'],['lead-exceptions','Management Exceptions'],['lead-duplicates','Duplicate Leads'],['lead-reports','Scheduled Reports']]]
@@ -660,7 +660,7 @@
               ]),
               ['Customer Management', [['lead-followups','Lead Follow-ups & Reminders'],['management-followups','Open Follow-ups'], ...(['Employee','Frontline Employee'].includes(user?.designation)?[['queries','Enquiries'],['pending-actions','Pending Actions']]:[])]],
               ...(['Managing Director'].includes(user?.designation)?[['My Lenders',[['lenders','Lender Directory'],['lender-create','Add Lender']]]]:[]),
-              ['People Operations', [...(['Managing Director','Regional Manager','Branch Manager','HR'].includes(user?.designation)?[['organization-management','Employee Directory']]:[]), ...(isHrUser()?[['employee-create','Add Employee'],['employee-onboarding','Employee Onboarding Approvals'],['employee-documents','People Documents & Letters']]:[]), ...(user?.designation==='Managing Director'?[['employee-onboarding','Employee Onboarding Approvals'],['career-job-postings','Vacancy Approvals']]:[])]],
+              ['People Operations', [...(['Managing Director','Regional Manager','Branch Manager','HR'].includes(user?.designation)?[['team','Organisation Chart'],['organization-management','Employee Directory']]:[]), ...(isHrUser()?[['employee-create','Add Employee'],['employee-onboarding','Employee Onboarding Approvals'],['employee-documents','People Documents & Letters']]:[]), ...(user?.designation==='Managing Director'?[['employee-onboarding','Employee Onboarding Approvals'],['career-job-postings','Vacancy Approvals']]:[])]],
               ['Organisation & Locations', ...(['HR','Managing Director'].includes(user?.designation)?[[['regions','Region Management']]]:[]), ...(['HR','Managing Director','Regional Manager'].includes(user?.designation)?[[['branches','Branch Management']]]:[])],
               ['Compensation & Career', ...(['Branch Manager','Regional Manager','Managing Director'].includes(user?.designation)?[[['promotions','Promotion Requests & Approvals']]]:[])],
               ['Performance', [['performance-dashboard',(['Managing Director','Regional Manager','Branch Manager'].includes(user?.designation)?'Business Performance':'My Performance')], ...(['Branch Manager','Regional Manager','Managing Director'].includes(user?.designation)?[['target-planning','Set / Revise Targets']]:[])]],
@@ -679,11 +679,11 @@
               ['Account & Security', [['change-password','Change Password']]]
             ] : [
               ['Personal', [['profile','My Profile']]],
-              ['Analytics', [['application-analytics','Leads Analytics'],['request-analytics','Request Analytics'],['team','Organisation Chart']]],
+              ['Analytics', [['application-analytics','Leads Analytics'],['request-analytics','Request Analytics']]],
               ['Lead Operations', [['lead-inventory','Lead Inventory'],['lead-intelligence','Lead Intelligence'],['lead-exceptions','Management Exceptions'],['lead-duplicates','Duplicate Leads']]],
               ['Customer Management', [['lead-followups','Lead Follow-ups & Reminders'],['management-followups','Open Follow-ups']]],
               ['My Lenders', [['lenders','Lender Directory'],['lender-create','Add Lender']]],
-              ['People Operations', [['organization-management','Employee Directory'],['employee-onboarding','Employee Onboarding Approvals']]],
+              ['People Operations', [['team','Organisation Chart'],['organization-management','Employee Directory'],['employee-onboarding','Employee Onboarding Approvals']]],
               ['Organisation & Locations', [[['regions','Region Management'],['branches','Branch Management']]]],
               ['Performance', [['performance-dashboard',(['Managing Director','Regional Manager','Branch Manager'].includes(user?.designation)?'Business Performance':'My Performance')],['target-planning','Set / Revise Targets']]],
               ['Leave & Attendance', [['leave','Leave Approvals'],['holidays','Holiday Calendar']]],
@@ -2436,41 +2436,61 @@
 
   /* ---------- Employee team and organisation chart ---------- */
   async function renderTeam(content) {
-    const body = await api('/api/portal?action=team');
-    const members = body.members || [];
+    let body;
+    try { body = await api('/api/portal?action=team'); }
+    catch (error) {
+      const status = error.status ? `HTTP ${Number(error.status)}` : 'Network / server error';
+      const requestId = error.requestId ? ` · Request ID ${esc(error.requestId)}` : '';
+      content.innerHTML = takeFlash() + `<section class="portal-panel"><h2>Organisation chart could not be loaded</h2><p class="form-error">${esc(error.message || 'The team API request failed.')}</p><p class="portal-muted">${status}${requestId}. Check the /api/portal?action=team request in the Network tab and the Node.js server log.</p><button class="portal-button" type="button" data-view="organization-management">Open Employee Directory</button></section>`;
+      return;
+    }
     const companyScope=body.scope==='company';
-    const manager = companyScope ? members.find(member=>!member.manager_id) : members.find(member => Number(member.id) === Number(body.managerId));
+    const sourceMembers = body.members || [];
+    // Resolve company reporting lines from organisation assignments on the client as
+    // well as the API. This keeps the chart correct if an older API response still
+    // contains stale employees.manager_id values (for example, BM -> MD).
+    const companyMd = sourceMembers.find(person => person.designation === 'Managing Director');
+    const regionalManagerByRegion = new Map(sourceMembers
+      .filter(person => person.designation === 'Regional Manager' && Number(person.region_id) > 0)
+      .map(person => [Number(person.region_id), person]));
+    const branchManagerByBranch = new Map(sourceMembers
+      .filter(person => person.designation === 'Branch Manager' && Number(person.branch_id) > 0)
+      .map(person => [Number(person.branch_id), person]));
+    const members = companyScope ? sourceMembers.map(person => {
+      const designation = String(person.designation || person.job_title || 'Employee').trim();
+      let parent = null;
+      if (designation === 'Managing Director') parent = null;
+      else if (designation === 'Regional Manager') parent = companyMd || null;
+      else if (designation === 'Branch Manager') parent = regionalManagerByRegion.get(Number(person.region_id)) || companyMd || null;
+      else if (['HR','Finance/Payroll','Central Operations','IT/Access Administrator','Security/Compliance'].includes(designation)) parent = companyMd || null;
+      else parent = branchManagerByBranch.get(Number(person.branch_id)) || sourceMembers.find(candidate => Number(candidate.id) === Number(person.manager_id) && Number(candidate.id) !== Number(person.id)) || companyMd || null;
+      return { ...person, manager_id: parent ? Number(parent.id) : null, manager_name: parent?.full_name || null };
+    }) : sourceMembers;
+    const manager = companyScope ? members.find(member=>member.designation==='Managing Director') : members.find(member => Number(member.id) === Number(body.managerId));
     const people = members.filter(member => Number(member.id) !== Number(manager?.id));
     const initials = name => esc(String(name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase());
     const orgAvatar = person => `<span class="portal-org-avatar"><span class="portal-org-initials">${initials(person.full_name)}</span><img src="/api/profile-photo?userType=employee&userId=${Number(person.id)}" alt="" loading="lazy" onload="this.previousElementSibling.hidden=true" onerror="this.remove()"></span>`;
-    const node = (person, kind='') => `<article class="portal-org-person ${kind}"><div class="portal-org-person-top">${orgAvatar(person)}</div><strong>${esc(person.full_name||'Employee')}</strong><span class="portal-org-person-role">${esc(person.job_title||person.role||'Employee')}</span><div class="portal-org-person-meta"><span>${esc(person.team_name||body.teamName||'Operations')}</span><span>${esc(person.email||'')}</span></div></article>`;
+    const node = (person, kind='') => `<article class="portal-org-person ${kind}"><div class="portal-org-person-top">${orgAvatar(person)}</div><div class="portal-org-person-copy"><strong>${esc(person.full_name||'Employee')}</strong><span class="portal-org-person-role">${esc(person.job_title||person.role||'Employee')}</span><div class="portal-org-person-meta"><span>${esc(person.team_name||body.teamName||'Operations')}</span><span>${esc(person.email||'')}</span></div></div></article>`;
     const orgChildren=(person,depth=0,seen=new Set())=>{if(seen.has(Number(person.id)))return '';const nextSeen=new Set(seen);nextSeen.add(Number(person.id));const children=members.filter(x=>Number(x.manager_id)===Number(person.id));return `<div class="portal-org-child" data-org-depth="${depth}" style="--org-depth:${depth}">${node(person,depth===0?'portal-org-leader':'')} ${children.length?`<div class="portal-org-children">${children.map(child=>orgChildren(child,depth+1,nextSeen)).join('')}</div>`:''}</div>`;};
     const companyTree=members.filter(person=>!person.manager_id||!members.some(m=>Number(m.id)===Number(person.manager_id))).map(person=>orgChildren(person)).join('');
-    const rows = members.map(person=>`<tr><td><div class="portal-org-table-person">${orgAvatar(person)}<span><strong>${esc(person.full_name)}</strong><small>${esc(person.email||'')}</small></span></div></td><td>${esc(person.job_title||person.role||'Employee')}</td><td>${esc(person.team_name||body.teamName||'Operations')}</td><td>${esc(person.manager_name||'—')}</td><td><span class="portal-hr-status ${Number(person.is_active)?'approved':'pending'}">${Number(person.is_active)?'Active':'Inactive'}</span></td></tr>`).join('');
     content.innerHTML = takeFlash() + `<div class="portal-hr-page portal-organisation-page"><div class="portal-org-hero"><div><span class="portal-eyebrow">PEOPLE & ORGANISATION</span><h2>Organisation</h2><p>Explore your reporting structure, departments and colleagues in one place.</p><div class="portal-org-hero-tags"><span>${members.length} active people</span><span>${esc(body.teamName||'Operations')} department</span></div></div></div>
       <div class="portal-hr-stat-grid portal-org-stats"><article class="portal-hr-stat mint"><div class="portal-org-stat-icon">♧</div><span>People in your view</span><strong>${members.length}</strong><small>Active employees</small></article><article class="portal-hr-stat blue"><div class="portal-org-stat-icon">⌘</div><span>Reporting manager</span><strong class="portal-team-stat-name">${esc(manager?.full_name||'Not assigned')}</strong><small>${esc(manager?.job_title||'Reporting line')}</small></article><article class="portal-hr-stat violet"><div class="portal-org-stat-icon">◎</div><span>Colleagues</span><strong>${people.length}</strong><small>People in your organisation view</small></article><article class="portal-hr-stat coral"><div class="portal-org-stat-icon">▦</div><span>Department</span><strong class="portal-team-stat-name">${esc(body.teamName||'Operations')}</strong><small>Team / business function</small></article></div>
-      <section class="portal-panel portal-hr-card portal-org-workspace"><div class="portal-org-toolbar"><div><h3>People structure</h3><p>Switch between the reporting map and employee directory.</p></div><div class="portal-org-toolbar-actions"><label class="portal-org-search"><span>⌕</span><input class="portal-input" id="teamSearch" placeholder="Search people, role, team…" aria-label="Search people"></label><div class="portal-org-view-switch" role="group" aria-label="Organisation view"><button type="button" class="active" data-org-view="chart">▦ Org chart</button><button type="button" data-org-view="directory">☷ Directory</button></div></div></div>
+      <section class="portal-panel portal-hr-card portal-org-workspace"><div class="portal-org-toolbar"><div><h3>People structure</h3><p>Company reporting lines, leadership and team structure.</p></div><div class="portal-org-toolbar-actions"><label class="portal-org-search"><span>⌕</span><input class="portal-input" id="teamSearch" placeholder="Search people, role, team…" aria-label="Search people"></label></div></div>
       <div class="portal-org-filter-row"><span class="portal-org-filter-label">YOUR ORGANISATION</span><span class="portal-org-department-chip">${esc(body.teamName||'Operations')}</span><span class="portal-org-filter-caption">Reporting lines · Active members</span></div>
       <div class="portal-org-chart-view" id="orgChartView">${companyScope?`<div class="portal-org-tree-recursive"><div class="portal-org-children portal-org-root-children">${companyTree||'<p class="portal-org-empty">No employee records are available.</p>'}</div></div>`:`<div class="portal-org-tree"><div class="portal-org-tree-level portal-org-top-level">${manager?node(manager,'portal-org-leader'): '<div class="portal-org-unassigned"><strong>Reporting manager not assigned</strong><span>Please contact your administrator to configure the reporting line.</span></div>'}</div>${people.length?`<div class="portal-org-tree-stem" aria-hidden="true"><span></span></div><div class="portal-org-tree-branch" aria-hidden="true"></div><div class="portal-org-tree-level portal-org-report-level">${people.map(person=>node(person,'')).join('')}</div>`:'<p class="portal-org-empty">No other active colleagues are available in this organisation view yet.</p>'}</div>`}</div>
-      <div class="portal-org-directory-view" id="orgDirectoryView" hidden><div class="portal-table-wrap"><table class="portal-table portal-hr-table"><thead><tr><th>Employee</th><th>Position</th><th>Department</th><th>Reports to</th><th>Status</th></tr></thead><tbody id="teamRows">${rows||'<tr><td colspan="5" class="portal-empty">No active employees found.</td></tr>'}</tbody></table></div></div><div class="portal-org-footer"><span>Organisation data is based on your administrator's employee and reporting settings.</span><span>Employee directory</span></div></section></div>`;
+      <div class="portal-org-footer"><span>Organisation data is based on approved employee and regional / branch assignments.</span><button class="portal-button" type="button" data-view="organization-management">Open Employee Directory</button></div></section></div>`;
     const search = $('#teamSearch',content);
-    const chartView = $('#orgChartView',content), directoryView = $('#orgDirectoryView',content);
+    const chartView = $('#orgChartView',content);
     const branchLine = chartView.querySelector('.portal-org-tree-branch');
     if (branchLine && chartView.querySelectorAll('.portal-org-report-level .portal-org-person').length < 2) branchLine.hidden = true;
     const filterPeople = () => {
       const query=search.value.trim().toLowerCase();
       $$('.portal-org-person',chartView).forEach(card=>card.hidden=!card.textContent.toLowerCase().includes(query));
-      $$('#teamRows tr',directoryView).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(query));
       const stem=chartView.querySelector('.portal-org-tree-stem'),branch=chartView.querySelector('.portal-org-tree-branch');
       const visible=chartView.querySelectorAll('.portal-org-report-level .portal-org-person:not([hidden])').length;
       if(stem)stem.hidden=!visible;if(branch)branch.hidden=!visible;
     };
     search.oninput=filterPeople;
-    $$('[data-org-view]',content).forEach(button=>button.onclick=()=>{
-      const chart=button.dataset.orgView==='chart';chartView.hidden=!chart;directoryView.hidden=chart;
-      $$('[data-org-view]',content).forEach(item=>item.classList.toggle('active',item===button));
-      filterPeople();
-    });
   }
 
   async function renderExitFormalities(content, mode = 'all') {

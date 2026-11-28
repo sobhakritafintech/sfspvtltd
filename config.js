@@ -12,11 +12,11 @@ module.exports = {
   },
   contactEmail: "services@sobhakrita.com",
   smtp: {
-    host: "smtpout.secureserver.net",
-    port: 587,
-    secure: false,
-    user: "services@sobhakrita.com",
-    from: "services@sobhakrita.com"
+    host: process.env.SMTP_HOST || "smtpout.secureserver.net",
+    port: Number.parseInt(process.env.SMTP_PORT || "587", 10),
+    secure: /^(1|true|yes)$/i.test(String(process.env.SMTP_SECURE || "false")),
+    user: process.env.SMTP_USER || "services@sobhakrita.com",
+    from: process.env.SMTP_FROM || process.env.SMTP_USER || "services@sobhakrita.com"
   },
   emailBrand: {
     name: "Sobhakrita Fintech Solutions",

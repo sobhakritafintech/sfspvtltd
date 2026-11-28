@@ -1,50 +1,52 @@
 # Rollback and recovery guide
 
-This guide covers reverting the recent Sobhakrita redesign/deployment changes safely. It deliberately separates code rollback from database rollback.
+This guide separates code rollback, database recovery and private-file recovery.
 
-## Before starting
+## Before deployment
 
-- Do not delete the original ZIP, current GoDaddy project files, or database export.
-- Do not import `database/SFS-COMPLETE-FRESH-INSTALL.sql` into a database with data you need.
-- Changing the Node.js code does not automatically reverse a database schema import.
+- Keep the original ZIP and the supplied database export in secure backup storage.
+- Back up the current GoDaddy database and all private document binaries.
+- Do not import `godaddy_complete.sql` into an existing live database. It is a clean-install file for a new empty database.
+- Record current environment variable names and hosting variant; do not store secret values in screenshots or tickets.
 
-## Scenario A — You only changed GoDaddy environment variables
+## A. Code-only deployment rollback
 
-1. Open GoDaddy's Node.js application settings.
-2. Record the current values' names and deployment state. Do not put passwords into screenshots or tickets.
-3. If you changed `DB_NAME` to a newly created database, decide whether to keep it for the new app or restore the prior database name for the prior app.
-4. Restore the previous `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` values from your own secure record/GoDaddy database settings. Do not guess a password; reset it in GoDaddy if necessary and update the old app consistently.
-5. Redeploy/restart the Node.js application and check its logs.
+1. Stop/revert the latest deployment in GoDaddy or upload the previous known-good source ZIP.
+2. Restore the previous `package.json` and lockfile together.
+3. Restore the prior startup/runtime settings and environment variable values from your secure records.
+4. Restart the application.
+5. Verify the public site, health endpoint, login and core APIs.
 
-If you did not change a value, leave it unchanged. The green `DEPLOYED` marker is not a backup of the previous value.
+A code rollback does not reverse database schema/data changes.
 
-## Scenario B — You uploaded the redesigned package but have not imported the new SQL
-
-1. Stop the Node.js application in GoDaddy's interface if the app is currently serving traffic.
-2. Restore the previous project files from your own backup or redeploy the exact prior GitHub commit/release.
-3. Restore the previous `package.json` and lockfile together; then reinstall dependencies if the host requires it.
-4. Restore the prior startup file and environment variables if you changed them.
-5. Restart the application and test the public website, chat, banner endpoint, contact forms, and any previously working APIs.
-
-Do not use the Node-only package with the previous PHP-dependent deployment unless you intentionally complete the backend switch.
-
-## Scenario C — You imported `database/SFS-COMPLETE-FRESH-INSTALL.sql` into a database
-
-The SQL script drops/recreates the Sobhakrita tables it owns. Code rollback does **not** restore those records.
+## B. Database import or migration problem
 
 1. Stop application writes to the affected database.
-2. Identify the exact database into which you imported the script.
-3. If you exported that database before import, use GoDaddy's Import SQL facility to restore the backup into a separate recovery database first, if possible.
-4. Verify the recovered tables and records in the recovery database before pointing any live app at it.
-5. If the old database contained unrelated tables, verify they remain intact; the script does not issue `DROP DATABASE` and only drops its listed application tables.
-6. If there is no backup, the deleted application records cannot be reliably reconstructed from this code package. Contact GoDaddy support promptly to ask whether a server-side database backup can be restored.
+2. Identify the exact database into which the SQL was imported.
+3. Restore the pre-import backup into a separate recovery database first, where possible.
+4. Verify recovered tables, rows and foreign keys before changing the production app's `DB_NAME`.
+5. Do not import the backup over a database until you have confirmed what current records would be overwritten.
+6. If no backup exists, contact GoDaddy promptly about server-side backup recovery.
 
-Do not import an old backup over the current live database until you have confirmed which data would be overwritten.
+Because `godaddy_complete.sql` is intended for an empty database and does not drop tables, a failed import may leave a partially created schema. Do not rerun blindly; create a new empty recovery database and repeat only after diagnosing the failure.
 
-## Scenario D — You created a first administrator in the new database
+## C. Private document recovery
 
-The account is stored in the new `employees` table. To revert, you may leave it in the isolated new database while deciding whether to keep the redesign. If removing it is necessary, verify the account ID and database first; never delete an administrator from an unknown/shared database. If the new schema is discarded, use the database backup/recovery process above.
+1. Stop document uploads while storage is unavailable.
+2. Restore the old private-storage backup, preserving exact stored filenames and the subdirectories `avatars`, `career-resumes`, `career-documents`, `career-preoffer-documents` and `hr-documents`.
+3. Set `SOBHAKRITA_UPLOAD_DIR` to the restored private path.
+4. Verify a sample download for each document class through the authenticated API.
+5. Never restore private documents into `public/assets` or another public static directory.
 
-## Safest path if you have not deployed anything yet
+The uploaded source ZIP contains only empty storage placeholders; it is not a document backup.
 
-Keep the current GoDaddy app and database unchanged. Use the Node-only ZIP locally with a separate local MySQL database, test it, and only then decide whether to switch production. No GoDaddy rollback is necessary if no production files, settings, or database have been changed.
+## D. Environment/key recovery
+
+- If a DB or SMTP credential from the uploaded archive was active, rotate it in GoDaddy and update the app secrets.
+- Do not change `APPLICATION_PII_ENCRYPTION_KEY` without re-encrypting existing ciphertext or confirming no records depend on it.
+- Do not change `CAREER_IDENTITY_HMAC_KEY` without a plan to preserve candidate duplicate matching.
+- Rotating `OTP_HMAC_SECRET` invalidates pending OTP challenges; users can request new codes.
+
+## Safest path before first production deployment
+
+Keep the existing live application/database unchanged. Import `godaddy_complete.sql` into a separate new database, deploy to preview, verify all workflows and storage, and only then schedule the production cutover.
