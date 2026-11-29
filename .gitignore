@@ -12,3 +12,11 @@ data/chat-leads.jsonl
 private-storage/*
 !private-storage/.gitkeep
 uploads/
+tests/
+spreadsheet-templates/
+review-output/
+*.md
+*.txt
+database/
+*.sql
+*.md

@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..'),src=fs.readFileSync(path.join(root,'node-api.js'),'utf8');
+const start=src.indexOf('function pdfEscape('),end=src.indexOf('\nfunction zipCrc32');
+const dateKeyDb=v=>{if(!v)return '';if(v instanceof Date)return v.toISOString().slice(0,10);return String(v).slice(0,10);};
+const api=new Function('fs','zlib','path','Buffer','crypto','dateKeyDb','__dirname',`${src.slice(start,end)}\nreturn {makePayslipPdf};`)(fs,zlib,path,Buffer,crypto,dateKeyDb,root);
+const out='/mnt/data/work/sfspvtltd/review-output';fs.mkdirSync(out,{recursive:true});
+const employee={full_name:'Gaurav Menon',employee_code:'SFS-EMP-043521',job_title:'Associate Editor',team_name:'People & Communications',date_of_joining:'2020-06-30',uan_number:'111111111111'};
+const payout={period_label:'March 2024',period_start:'2024-03-01',payment_date:'2024-03-29',gross_amount:82250,deductions:5250,net_amount:77000,gross_ytd:1312500,deductions_ytd:17000,status:'Paid',reference:'SFS-PAY-2024-03-043521',paid_days:null,lop_days:null};
+fs.writeFileSync(path.join(out,'sample-payslip-zoho-layout.pdf'),api.makePayslipPdf(employee,payout));

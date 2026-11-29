@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs');const path=require('node:path');const zlib=require('node:zlib');const crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..');const src=fs.readFileSync(path.join(root,'node-api.js'),'utf8');
+const start=src.indexOf('function pdfEscape('),end=src.indexOf('\nfunction zipCrc32');
+if(start<0||end<0)throw new Error('PDF renderer functions not found');
+const chunk=src.slice(start,end);
+const dateKeyDb=v=>{if(!v)return '';if(v instanceof Date)return v.toISOString().slice(0,10);return String(v).slice(0,10);};
+const api=new Function('fs','zlib','path','Buffer','crypto','dateKeyDb','__dirname',`${chunk}\nreturn {makePayslipPdf,makeHrLetterPdf};`)(fs,zlib,path,Buffer,crypto,dateKeyDb,root);
+const out='/mnt/data/watermark-review';fs.mkdirSync(out,{recursive:true});
+const employee={full_name:'Ananya Venkatesh Subramanian',employee_code:'SFS-EMP-2026-00128',job_title:'Senior Relationship Manager - Corporate',team_name:'Business Development & Strategic',date_of_joining:'2021-04-19'};
+const payout={gross_amount:208900,deductions:25750,net_amount:183150,period_label:'October 2026',payment_date:'2026-11-05',reference:'SFS-PAY-2026-10-EMP-00128-00000012345',status:'Paid'};
+fs.writeFileSync(path.join(out,'payslip-large-watermark.pdf'),api.makePayslipPdf(employee,payout));
+fs.writeFileSync(path.join(out,'address-letter-large-watermark.pdf'),api.makeHrLetterPdf({title:'Address Verification Letter',employee,paragraphs:['This is to certify that Ananya Venkatesh Subramanian is employed with Sobhakrita Fintech Solutions Pvt. Ltd. as Senior Relationship Manager - Corporate. The residential address available in the employee records has been verified by Human Resources.','This letter is issued upon the employee request for address verification purposes.'],reference:'HR-DEMO-ADDRESS-001',layout:'formal-letter'}));
+fs.writeFileSync(path.join(out,'service-letter-large-watermark.pdf'),api.makeHrLetterPdf({title:'Service Certificate',employee,paragraphs:['This is to certify that Ananya Venkatesh Subramanian was employed with Sobhakrita Fintech Solutions Pvt. Ltd. from 19 April 2021 to 21 November 2026.','During the period of employment, the employee served as Senior Relationship Manager - Corporate in the Business Development & Strategic department. We thank the employee for the services rendered and wish them success in future endeavours.'],reference:'HR-DEMO-SERVICE-001',layout:'formal-letter'}));
+console.log(out);

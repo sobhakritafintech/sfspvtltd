@@ -1,0 +1,26 @@
+{
+  "name": "sfspvtltd",
+  "version": "1.0.0",
+  "description": "Sobhakrita Fintech Solutions website and customer/employee portal powered entirely by Node.js and MySQL.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup:first-admin": "node node-admin.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sobhakritafintech/sfspvtltd.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sobhakritafintech/sfspvtltd/issues"
+  },
+  "homepage": "https://github.com/sobhakritafintech/sfspvtltd#readme",
+  "dependencies": {
+    "nodemailer": "^10.5.0",
+    "mysql2": "^3.15.3"
+  }
+}

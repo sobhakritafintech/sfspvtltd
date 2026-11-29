@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261123d">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261129-spacing2">
   <link rel="stylesheet" href="/css/special-days.css?v=2.1">
   <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 
@@ -74,6 +74,17 @@
     ]
   }
   </script>
+<style>
+.branches-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 12px 35px rgba(20,40,65,.06)}
+.branches-table{width:100%;border-collapse:collapse;min-width:860px;text-align:left}
+.branches-table th{background:#102b43;color:#fff;padding:16px 18px;font-size:.88rem;font-weight:700}
+.branches-table td{padding:17px 18px;border-top:1px solid var(--line);vertical-align:top;color:var(--ink);font-size:.92rem;line-height:1.55}
+.branches-table tbody tr:hover{background:#fbf7f0}
+.branches-table td strong{display:block;margin-bottom:3px}
+.branches-table td a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+.branches-loading,.branches-empty{color:var(--muted);text-align:center!important;padding:26px!important}
+.branches-status{min-height:1.2em;color:var(--muted);font-size:.82rem;margin-top:10px}
+</style>
 </head>
 <body data-page="contact">
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -428,8 +439,8 @@
       </div>
 
       <div class="reveal reveal-d1">
-        <span class="eyebrow">Visit the office</span>
-        <h2 class="display-md">Chittoor, Andhra Pradesh</h2>
+        <span class="eyebrow">Corporate office</span>
+        <h2 class="display-md">Corporate Office — Chittoor, Andhra Pradesh</h2>
         <p style="font-size:.92rem;color:var(--muted)">#20-90B/1, Naidu Buildings, Behind Dominos,<br>Mittoor, Chittoor,<br>Andhra Pradesh, 517001, India</p>
 
         <a class="media-frame" href="https://share.google/rjwaNYru3znbKRhMv" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;margin:18px 0 22px;background:#fff;text-decoration:none"><span style="display:flex;align-items:center;gap:12px"><span class="trust-ico tint-green" aria-hidden="true"><svg width="20" height="20"><use href="#i-pin"/></svg></span><span><strong style="display:block;color:var(--ink)">Open in Google Maps</strong><span style="font-size:.82rem;color:var(--muted)">#20-90B/1, Naidu Buildings, Behind Dominos, Mittoor, Chittoor</span></span></span><svg width="18" height="18" aria-hidden="true" style="color:var(--saffron);flex:none"><use href="#i-arrow"/></svg></a>
@@ -449,6 +460,24 @@
           </ul>
         </div>
       </div>
+    </div>
+  </section>
+
+
+  <section class="section section-cream" id="branches" aria-labelledby="branchesTitle">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Our locations</span>
+        <h2 class="display-md" id="branchesTitle">Our branches</h2>
+        <p class="lead">Connect with your nearest Sobhakrita branch and its branch manager.</p>
+      </div>
+      <div class="branches-table-wrap" role="region" aria-label="Branch contact details" tabindex="0">
+        <table class="branches-table">
+          <thead><tr><th scope="col">Branch name</th><th scope="col">Address</th><th scope="col">Branch manager</th><th scope="col">Email</th><th scope="col">Contact number</th></tr></thead>
+          <tbody id="publicBranchesBody"><tr><td colspan="5" class="branches-loading">Loading branch details…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="branches-status" id="publicBranchesStatus" role="status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -483,74 +512,6 @@
   </section>
 
 </main>
-<!-- CTA band -->
-<section class="cta-band" aria-labelledby="cta-title">
-  <div class="container cta-in">
-    <div>
-      <span class="eyebrow">Your financial partner</span>
-      <h2 id="cta-title">Ready to take the next step?</h2>
-      <p>Whether it is a personal milestone or the next stage of your business, a Sobhakrita advisor will help you compare offers and choose what actually fits — in your language, at your pace.</p>
-    </div>
-    <div class="cta-actions">
-      <a class="btn btn-light btn-lg" href="enquiry.html">
-        Start a loan enquiry
-        <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg>
-      </a>
-      <a class="btn btn-outline-light btn-lg" href="book-a-call.html">
-        <svg width="16" height="16" aria-hidden="true"><use href="#i-calendar"/></svg>
-        Book a free call
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- Tied-up banks & NBFCs marquee -->
-<section class="partners-band" aria-label="Tied-up banks and NBFCs">
-  <div class="partners-head">
-    <span class="partners-label">Our Partners</span>
-    <button class="marquee-toggle" type="button" data-marquee-toggle aria-pressed="false" aria-label="Pause partner logo scroll">
-      <svg width="12" height="12" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span>
-    </button>
-  </div>
-  <div class="logo-marquee" data-marquee>
-    <div class="logo-track">
-      <div class="logo-group">
-        <img src="resources/partners/sbi.svg" alt="State Bank of India" width="123" height="34">
-        <img src="resources/partners/indiafirst.webp" alt="IndiaFirst Life Insurance" width="123" height="34">
-        <img src="resources/partners/avanse.svg" alt="Avanse" width="123" height="34">
-        <img src="resources/partners/yes-bank.svg" alt="Yes Bank" width="123" height="34">
-        <img src="resources/partners/piramal-finance.png" alt="Piramal Finance" width="123" height="34">
-        <img src="resources/partners/pnb.svg" alt="Punjab National Bank" width="123" height="34">
-        <img src="resources/partners/equitas.png" alt="Equitas" width="123" height="34">
-        <img src="resources/partners/Kotak_Mahindra_Group_logo.svg" alt="Kotak Mahindra" width="123" height="34">
-        <img src="resources/partners/adityabirla-logo.svg" alt="Aditya Birla Capital" width="123" height="34">
-        <img src="resources/partners/idfc-first-bank.svg" alt="IDFC FIRST Bank" width="123" height="34">
-        <img src="resources/partners/canara-bank.svg" alt="Canara Bank" width="123" height="34">
-        <img src="resources/partners/chola-finance.svg" alt="Chola Finance" width="123" height="34">
-        <img src="resources/partners/LnT.jpg" alt="L&amp;T Finance" width="123" height="34">
-        <img src="resources/partners/herofincorp.png" alt="Hero FinCorp" width="123" height="34">
-      </div>
-      <div class="logo-group" aria-hidden="true">
-        <img src="resources/partners/sbi.svg" alt="" width="123" height="34">
-        <img src="resources/partners/indiafirst.webp" alt="" width="123" height="34">
-        <img src="resources/partners/avanse.svg" alt="" width="123" height="34">
-        <img src="resources/partners/yes-bank.svg" alt="" width="123" height="34">
-        <img src="resources/partners/piramal-finance.png" alt="" width="123" height="34">
-        <img src="resources/partners/pnb.svg" alt="" width="123" height="34">
-        <img src="resources/partners/equitas.png" alt="" width="123" height="34">
-        <img src="resources/partners/Kotak_Mahindra_Group_logo.svg" alt="" width="123" height="34">
-        <img src="resources/partners/adityabirla-logo.svg" alt="" width="123" height="34">
-        <img src="resources/partners/idfc-first-bank.svg" alt="" width="123" height="34">
-        <img src="resources/partners/canara-bank.svg" alt="" width="123" height="34">
-        <img src="resources/partners/chola-finance.svg" alt="" width="123" height="34">
-        <img src="resources/partners/LnT.jpg" alt="" width="123" height="34">
-        <img src="resources/partners/herofincorp.png" alt="" width="123" height="34">
-      </div>
-    </div>
-  </div>
-  <p class="text-center" style="max-width:1180px;margin:14px auto 0;padding:0 24px;font-size:.7rem;color:rgba(255,255,255,.45)">Bank, NBFC and insurer names and marks belong to their respective owners. Active tie-ups vary by product, location and lender policy.</p>
-</section>
-
 <footer class="site-footer">
   <div class="container">
     <div class="footer-main">
@@ -631,6 +592,54 @@
       <strong>Disclaimer:</strong> Sobhakrita Fintech Solutions Private Limited facilitates access to financial products through its participating partners, as applicable. Sobhakrita is not a bank or NBFC and does not independently provide loans from its own balance sheet. Credit decisions, including eligibility, sanctioned amount, interest rate / APR, fees, tenure, credit limit and other applicable terms, are determined by the respective lender or financial institution based on its policies and applicable requirements. Nothing on this website constitutes a guarantee or assurance of approval or disbursal. <br><strong>Important:</strong> Borrowing involves financial costs. Before accepting a loan, review the applicable Key Fact Statement (KFS), APR, processing fee, other charges, repayment obligations and sanction/loan agreement provided by the respective lender. Sobhakrita does not charge any application, consultation, file, advance or security deposit in its own name. A minimal service fee may be charged only after disbursal, with your written consent; the full fee is disclosed in writing before documentation begins. Never pay a processing fee or other charge to an individual's personal account — report any such demand to <a href="mailto:services@sobhakrita.com" style="color:rgba(255,255,255,.7);text-decoration:underline">services@sobhakrita.com</a>.</p>
   </section>
 </div>
+
+<script>
+(() => {
+ const body = document.getElementById('publicBranchesBody');
+ if (!body) return;
+ const cell = (tag, value) => {
+  const element = document.createElement(tag);
+  element.textContent = value == null || String(value).trim() === '' ? '—' : String(value);
+  return element;
+ };
+ const linkCell = (value, scheme) => {
+  const td = document.createElement('td');
+  if (!value || !String(value).trim()) { td.textContent = '—'; return td; }
+  const link = cell('a', value);
+  link.href = scheme + String(value).trim();
+  td.append(link);
+  return td;
+ };
+ fetch('/api/public/branches', { headers: { Accept: 'application/json' } })
+  .then(response => { if (!response.ok) throw new Error('Could not load branches'); return response.json(); })
+  .then(data => {
+   body.replaceChildren();
+   const rows = Array.isArray(data.branches) ? data.branches : [];
+   if (!rows.length) {
+    const tr = document.createElement('tr');
+    const td = cell('td', 'No active branches are currently listed.');
+    td.colSpan = 5; td.className = 'branches-empty'; tr.append(td); body.append(tr); return;
+   }
+   rows.forEach(branch => {
+    const tr = document.createElement('tr');
+    tr.append(
+     cell('td', branch.name),
+     cell('td', branch.address),
+     cell('td', branch.manager_name || 'Branch manager not assigned'),
+     linkCell(branch.manager_email, 'mailto:'),
+     linkCell(branch.manager_phone, 'tel:')
+    );
+    body.append(tr);
+   });
+  })
+  .catch(() => {
+   body.replaceChildren();
+   const tr = document.createElement('tr');
+   const td = cell('td', 'Branch details are temporarily unavailable. Please contact our corporate office.');
+   td.colSpan = 5; td.className = 'branches-empty'; tr.append(td); body.append(tr);
+  });
+})();
+</script>
 
 <script src="assets/js/main.js?v=20261123c" defer></script>
 <script src="assets/js/sobhi-boot.js?v=20261118a" defer></script>

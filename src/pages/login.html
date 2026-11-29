@@ -1,0 +1,227 @@
+<!--@title: Customer & employee sign in | Sobhakrita Fintech Solutions-->
+<!--@desc: Sign in to the Sobhakrita secure portal to track loan and insurance applications, share documents and talk to your advisor.-->
+<!--@slug: login.html-->
+<!--@page: login-->
+<!--@robots: noindex, follow-->
+<!--@nofooter: true-->
+
+<main id="main" class="auth-page">
+  <span class="auth-orb auth-orb-a" aria-hidden="true"></span>
+  <span class="auth-orb auth-orb-b" aria-hidden="true"></span>
+
+  <div class="container auth-wrap">
+    <section class="auth-copy">
+      <span class="eyebrow" id="authCopyEyebrow">Secure account access</span>
+      <h1 id="authCopyHeading">Your loan journey, <em>safely</em> in one place.</h1>
+      <p class="lead" id="authCopyLead">Sign in to follow every application, share documents securely and speak to your Sobhakrita advisor — from first enquiry to final disbursal.</p>
+
+      <ul class="auth-points">
+        <li>
+          <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-file"/></svg></span>
+          <div>
+            <strong id="authPointTitle1">Live application status</strong>
+            <span class="sub" id="authPointText1">See exactly where each loan or insurance request stands.</span>
+          </div>
+        </li>
+        <li>
+          <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-shield"/></svg></span>
+          <div>
+            <strong id="authPointTitle2">Documents in one vault</strong>
+            <span class="sub" id="authPointText2">Upload and track requested documents without email chains.</span>
+          </div>
+        </li>
+        <li>
+          <span class="ico"><svg width="18" height="18" aria-hidden="true"><use href="#i-headset"/></svg></span>
+          <div>
+            <strong id="authPointTitle3">Private advisor support</strong>
+            <span class="sub" id="authPointText3">Ask questions and keep the full conversation in your account.</span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="auth-trust">
+        <svg width="17" height="17" aria-hidden="true"><use href="#i-shield"/></svg>
+        <span id="authCopyTrust">Bank-grade encryption. Your documents and conversations stay private to your account.</span>
+      </div>
+    </section>
+
+    <section class="auth-panel" aria-label="Account access">
+      <div class="auth-card" id="loginPanel">
+        <div class="auth-card-top">
+          <span class="auth-kicker"><svg width="13" height="13" aria-hidden="true"><use href="#i-lock"/></svg> Secure portal</span>
+          <h2 id="authTitle">Welcome Back</h2>
+          <p id="authSubtitle">Sign in to manage your applications and support requests.</p>
+        </div>
+
+        <div class="auth-tabs" aria-label="Account type">
+          <button class="auth-tab" type="button" id="tabCustomer" data-auth-tab="customer" aria-pressed="true">Customer</button>
+          <button class="auth-tab" type="button" id="tabEmployee" data-auth-tab="employee" aria-pressed="false">Employee</button>
+        </div>
+
+        <form class="auth-form" id="loginForm" novalidate>
+          <input type="hidden" name="accountType" value="customer">
+
+          <div class="auth-field">
+            <label for="loginIdentity">Email or mobile number</label>
+            <div class="auth-input">
+              <svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg>
+              <input id="loginIdentity" name="identity" type="text" autocomplete="username" inputmode="email" placeholder="name@company.com" required>
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <div class="auth-label-row">
+              <label for="loginPassword">Password</label>
+              <button class="auth-link" type="button" data-toggle-help aria-expanded="false" aria-controls="forgotPanel">Forgot password?</button>
+            </div>
+            <div class="auth-input has-toggle">
+              <svg width="18" height="18" aria-hidden="true"><use href="#i-lock"/></svg>
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button class="auth-eye" type="button" data-toggle-password aria-label="Show password" aria-pressed="false">
+                <svg class="eye-open" width="18" height="18" aria-hidden="true"><use href="#i-eye"/></svg>
+                <svg class="eye-off" width="18" height="18" aria-hidden="true" hidden><use href="#i-eye-off"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-meta">
+            <label class="auth-remember"><input type="checkbox" name="remember" value="1"> Remember me</label>
+            <span class="auth-hint" id="loginModeHint">Customer account</span>
+          </div>
+
+          <button class="btn btn-primary btn-block auth-submit" type="submit" id="loginSubmit">
+            <span data-submit-label>Secure Sign In</span>
+            <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </button>
+
+          <p class="auth-error" id="loginError" role="alert"></p>
+        </form>
+        <div id="googleCustomerSignIn" class="google-auth-wrap" aria-label="Customer Google sign in">
+          <div class="google-auth-divider"><span>OR SIGN IN WITH</span></div>
+          <div class="google-auth-grid">
+            <div class="google-auth-option" aria-label="Continue with Google">
+              <div id="googleSignInButton" class="google-signin-button" aria-label="Continue with Google"></div>
+              <span class="google-auth-option-label">Google</span>
+            </div>
+          </div>
+          <p class="google-auth-caption">Sign in securely with your Google account.</p>
+        </div>
+
+        <div class="auth-help auth-recovery-dialog" id="forgotPanel" role="dialog" aria-modal="true" aria-labelledby="recoveryDialogTitle" hidden>
+          <button class="recovery-close" type="button" id="recoveryClose" aria-label="Close password recovery">&times;</button>
+          <h3 id="recoveryDialogTitle">Reset your password</h3>
+          <p>We will send a six-digit verification code to your registered email address. The code is valid for 5 minutes.</p>
+          <form id="recoveryStartForm" class="auth-form" novalidate>
+            <div class="auth-field"><label for="recoveryIdentity">Registered email address</label><input id="recoveryIdentity" name="identity" type="email" autocomplete="email" required maxlength="190" placeholder="name@example.com"></div>
+            
+            <button class="btn btn-primary btn-block" type="submit" id="recoverySend"><span data-submit-label>Send code</span></button>
+            <p id="recoverySendingStatus" class="recovery-sending-status" role="status" aria-live="polite" hidden></p>
+          </form>
+          <div id="recoveryVerifyStep" hidden>
+            <p id="recoverySentMessage" class="auth-hint" aria-live="polite"></p>
+            <div class="auth-field"><label for="recoveryOtp">Six-digit verification code</label><input id="recoveryOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code"></div>
+            <p class="auth-hint">Code expires in <strong id="recoveryCountdown">05:00</strong></p>
+            <div class="recovery-actions"><button class="btn btn-primary" type="button" id="recoveryVerify">Verify</button><button class="btn btn-ghost" type="button" id="recoveryResend" disabled>Resend</button></div>
+
+          </div>
+          <form id="recoveryResetStep" class="auth-form" hidden novalidate>
+            <div class="auth-field"><label for="recoveryNewPassword">New password</label><input id="recoveryNewPassword" type="password" minlength="12" autocomplete="new-password" required placeholder="At least 12 characters"></div>
+            <div class="auth-field"><label for="recoveryConfirmPassword">Confirm new password</label><input id="recoveryConfirmPassword" type="password" minlength="12" autocomplete="new-password" required placeholder="Re-enter new password"></div>
+            <button class="btn btn-primary btn-block" type="submit" id="recoveryReset">Save new password</button>
+          </form>
+          <p id="recoveryError" class="auth-error" role="alert"></p>
+          <button class="auth-link" type="button" id="recoveryBack">Back to sign in</button>
+        </div>
+
+        <div class="auth-divider" id="signupDivider"><span>New to Sobhakrita?</span></div>
+        <p class="auth-switch" id="signupSwitch">Don't have an account? <button class="auth-link" type="button" data-auth-mode="signup">Sign up</button></p>
+
+        <div class="auth-secure">
+          <svg width="14" height="14" aria-hidden="true"><use href="#i-shield"/></svg>
+          <span>Encrypted session · Never share your password</span>
+        </div>
+      </div>
+
+      <div class="auth-card" id="signupPanel" hidden>
+        <div class="auth-card-top">
+          <span class="auth-kicker"><svg width="13" height="13" aria-hidden="true"><use href="#i-user"/></svg> Customer sign-up</span>
+          <h2>Create your account</h2>
+          <p>One account for every loan and insurance application you make with us.</p>
+        </div>
+
+        <form class="auth-form" id="signupForm" novalidate>
+          <div class="auth-field">
+            <label for="signupName">Full name</label>
+            <div class="auth-input">
+              <svg width="18" height="18" aria-hidden="true"><use href="#i-user"/></svg>
+              <input id="signupName" name="name" type="text" autocomplete="name" placeholder="As printed on your PAN" required maxlength="120">
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="signupPhone">Mobile number</label>
+            <div class="auth-input">
+              <svg width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>
+              <input id="signupPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number" required>
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="signupEmail">Email <small>(optional)</small></label>
+            <div class="auth-input">
+              <svg width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg>
+              <input id="signupEmail" name="email" type="email" autocomplete="email" placeholder="name@company.com">
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="signupPassword">Password <small>(10+ characters)</small></label>
+            <div class="auth-input has-toggle">
+              <svg width="18" height="18" aria-hidden="true"><use href="#i-lock"/></svg>
+              <input id="signupPassword" name="password" type="password" autocomplete="new-password" placeholder="Create a strong password" minlength="10" required>
+              <button class="auth-eye" type="button" data-toggle-password aria-label="Show password" aria-pressed="false">
+                <svg class="eye-open" width="18" height="18" aria-hidden="true"><use href="#i-eye"/></svg>
+                <svg class="eye-off" width="18" height="18" aria-hidden="true" hidden><use href="#i-eye-off"/></svg>
+              </button>
+            </div>
+            <p class="auth-hint">Use at least 10 characters with a mix of letters and numbers.</p>
+          </div>
+
+          <label class="auth-remember" style="align-items:flex-start">
+            <input type="checkbox" name="consent" required>
+            <span>I agree to the <a href="/terms-and-conditions">Terms &amp; Conditions</a> and <a href="/privacy-policy">Privacy Policy</a>.</span>
+          </label>
+
+          <button class="btn btn-primary btn-block auth-submit" type="submit" id="signupSubmit">
+            <span data-submit-label>Create account</span>
+            <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </button>
+
+          <p class="auth-error" id="signupError" role="alert"></p>
+        </form>
+
+        <div id="googleCustomerSignup" class="google-auth-wrap" aria-label="Customer sign up with Google">
+          <div class="google-auth-divider"><span>OR SIGN UP WITH</span></div>
+          <div class="google-auth-grid">
+            <div class="google-auth-option" aria-label="Create account with Google">
+              <div id="googleSignupButton" class="google-signin-button" aria-label="Sign up with Google"></div>
+              <span class="google-auth-option-label">Google</span>
+            </div>
+          </div>
+          <p class="google-auth-caption">Create your account using your verified Google name and email. No password or mobile number required.</p>
+          <p class="google-auth-consent">By continuing, you agree to our <a href="/terms-and-conditions">Terms &amp; Conditions</a> and <a href="/privacy-policy">Privacy Policy</a>.</p>
+        </div>
+
+        <div class="auth-divider"><span>Already registered?</span></div>
+        <p class="auth-switch">Already have an account? <button class="auth-link" type="button" data-auth-mode="login">Sign in</button></p>
+
+        <div class="auth-secure">
+          <svg width="14" height="14" aria-hidden="true"><use href="#i-shield"/></svg>
+          <span>Customer sign-up does not grant staff access</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/js/auth.js?v=20261126a" defer></script>

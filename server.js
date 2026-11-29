@@ -1473,7 +1473,7 @@ const server = http.createServer((req, res) => {
     return nodeApi.handle(req, res, url);
   }
 
-  if (["/api/auth", "/api/me", "/api/portal", "/api/documents", "/api/profile-photo", "/api/careers", "/api/health/database"].includes(url.pathname)) {
+  if (["/api/auth", "/api/me", "/api/portal", "/api/documents", "/api/profile-photo", "/api/careers", "/api/public/branches", "/api/health/database"].includes(url.pathname)) {
     return nodeApi.handle(req, res, url);
   }
 

@@ -1,0 +1,206 @@
+/* ==========================================================================\n   Sobhakrita global brand theme — premium navy / royal-blue system\n   Loaded after the site and portal stylesheets so every application page\n   shares the same brand colours without changing page structure or behaviour.\n   ========================================================================== */
+:root {
+  --ink: #172b47;
+  --ink-2: #203d60;
+  --ink-3: #315780;
+  --saffron: #2c62aa;
+  --saffron-ink: #244f89;
+  --saffron-2: #4b7fbd;
+  --gold: #5b9ac7;
+  --gold-soft: #dce9f7;
+  --green: #315f99;
+  --green-2: #4479b8;
+  --green-soft: #edf4ff;
+  --cream: #f5f8fc;
+  --cream-2: #edf3fa;
+  --paper: #ffffff;
+  --line: #e1e8f1;
+  --line-2: #cbd8e8;
+  --muted: #65748b;
+  --muted-2: #8290a3;
+  --danger: #b4321f;
+  --star: #e9a13b;
+  --shadow-xs: 0 1px 2px rgba(23, 43, 71, .05);
+  --shadow-sm: 0 5px 18px -7px rgba(23, 43, 71, .13);
+  --shadow: 0 22px 52px -28px rgba(23, 43, 71, .28);
+  --shadow-lg: 0 36px 76px -38px rgba(23, 43, 71, .34);
+}
+
+html { color-scheme: light; }
+body { color: var(--ink); background-color: #fff; }
+a { color: var(--saffron-ink); }
+a:hover { color: var(--saffron); }
+::selection { background: #2c62aa; color: #fff; }
+:focus-visible { outline-color: #4b7fbd; }
+
+/* Public website navigation and primary actions */
+.site-header {
+  background:
+    radial-gradient(900px 300px at 8% -30%, rgba(75, 127, 189, .25), transparent 65%),
+    radial-gradient(700px 260px at 100% 0%, rgba(91, 154, 199, .18), transparent 62%),
+    linear-gradient(120deg, #173b68 0%, #142f52 55%, #1d416b 100%);
+  border-bottom-color: rgba(91, 154, 199, .48);
+}
+.site-header::after {
+  background: linear-gradient(90deg, transparent, rgba(75, 127, 189, .92) 16%, rgba(220, 233, 247, .95) 50%, rgba(75, 127, 189, .92) 84%, transparent);
+}
+.site-header .nav-link:hover { color: #dce9f7; }
+.site-header .nav-link.is-active,
+.site-header .nav-phone svg { color: #8db4e0; }
+.site-header .nav-phone { color: #f5f8fc; }
+.nav-link:hover { color: var(--saffron-ink); background: #edf4ff; }
+.nav-link.is-active::after { background: linear-gradient(90deg, #2c62aa, #5b9ac7); }
+
+.btn-primary {
+  --btn-bg: linear-gradient(135deg, #173b68 0%, #2c62aa 58%, #4b7fbd 100%);
+  box-shadow: 0 12px 26px -12px rgba(36, 79, 137, .48);
+}
+.btn-primary:hover { box-shadow: 0 18px 34px -14px rgba(36, 79, 137, .58); }
+.btn-green { --btn-bg: linear-gradient(135deg, #244f89, #4479b8); box-shadow: 0 12px 26px -14px rgba(36, 79, 137, .35); }
+.btn-green:hover { --btn-bg: linear-gradient(135deg, #1d426f, #315f99); }
+.btn-ghost:hover { border-color: #4b7fbd; }
+.btn-link { color: #244f89; }
+.btn-link:hover { color: #2c62aa; }
+
+/* Consistent cool-toned surfaces throughout marketing, enquiry and legal pages */
+.section-cream { background: #f5f8fc; }
+.section-cream-2 { background: #edf3fa; }
+.section-tint { background: #edf4ff; }
+.value-card,
+.form-card,
+.faq-item,
+.dropdown,
+.testimonial-card,
+.feature-card { border-color: #e1e8f1; }
+.value-card .watermark { color: rgba(75, 127, 189, .10); }
+.value-card .ico,
+.feature-row .ico { background: #edf4ff; color: #315f99; }
+.field input,
+.field select,
+.field textarea { background-color: #f8fafd; border-color: #e1e8f1; }
+.field input:focus,
+.field select:focus,
+.field textarea:focus { border-color: #4b7fbd; box-shadow: 0 0 0 3px rgba(75, 127, 189, .14); }
+.check-line input { accent-color: #2c62aa; }
+.hero-badge { background: #edf4ff; border-color: #dce8f7; color: #315f99; }
+.hero-badge .dot,
+.hero-badge .dot::after { background: #4b7fbd; }
+.site-footer { background: #102947; }
+.footer-badge { border-color: rgba(141, 180, 224, .28); }
+.footer-contact svg { color: #8db4e0; }
+.footer-col a:hover,
+.footer-bottom a:hover { color: #8db4e0; }
+
+/* Auth pages already use this palette; these shared rules keep their buttons,
+   focus states and surfaces consistent with the rest of the site. */
+.auth-kicker { background: #edf4ff; color: #28558e; }
+.auth-card .auth-submit,
+.auth-tab[aria-pressed="true"] { background: linear-gradient(135deg, #173b68 0%, #2c62aa 100%); }
+.auth-input input:focus { border-color: #4b7fbd; box-shadow: 0 0 0 3px rgba(75, 127, 189, .14); }
+
+/* Special-day banner and shared decorative elements */
+.sd-viewport,
+.sd-slide { background-color: #173b68; }
+.sd-dot:focus-visible { outline-color: #8db4e0; }
+
+/* Respect the existing semantic colours for success, warning and error states;
+   the overrides above affect brand surfaces, not validation meaning. */
+
+/* Secure portal — align navigation, dashboards, forms and organization views */
+:root {
+  --portal-ink: #172b47;
+  --portal-ink-2: #203d60;
+  --portal-muted: #65748b;
+  --portal-muted-2: #8290a3;
+  --portal-line: #e1e8f1;
+  --portal-line-2: #cbd8e8;
+  --portal-bg: #f5f8fc;
+  --portal-paper: #fff;
+  --portal-brand: #244f89;
+  --portal-saffron: #2c62aa;
+  --portal-gold: #5b9ac7;
+  --portal-green: #315f99;
+  --portal-navy: #173b68;
+}
+body.portal-auth,
+body.portal-app {
+  background:
+    radial-gradient(900px 520px at 92% 0%, rgba(75, 127, 189, .13), transparent 62%),
+    radial-gradient(820px 560px at 0% 100%, rgba(91, 154, 199, .09), transparent 64%),
+    linear-gradient(168deg, #f8fafd 0%, #f1f5fb 58%, #eaf1f9 100%);
+  color: #172b47;
+}
+.portal-side {
+  background:
+    radial-gradient(620px 320px at 0% 0%, rgba(75, 127, 189, .26), transparent 64%),
+    radial-gradient(520px 300px at 100% 100%, rgba(91, 154, 199, .20), transparent 66%),
+    linear-gradient(160deg, #173b68 0%, #142f52 62%, #1d416b 100%);
+  border-right-color: rgba(141, 180, 224, .34);
+}
+.portal-side-label,
+.portal-side nav .portal-nav-group-label { color: rgba(220, 233, 247, .72); }
+.portal-side nav a::before { background: rgba(220, 233, 247, .48); }
+.portal-side nav a.is-active {
+  background: rgba(75, 127, 189, .25);
+  border-color: rgba(141, 180, 224, .42);
+  box-shadow: inset 3px 0 0 #8db4e0;
+}
+.portal-side nav a.is-active::before {
+  background: #8db4e0;
+  box-shadow: 0 0 0 4px rgba(141, 180, 224, .18);
+}
+.portal-back:hover { color: #dce9f7; }
+#signOut:hover { background: rgba(75, 127, 189, .22); border-color: rgba(141, 180, 224, .52); }
+.portal-button.primary {
+  background: linear-gradient(135deg, #173b68 0%, #2c62aa 58%, #4b7fbd 100%);
+  box-shadow: 0 10px 22px -12px rgba(36, 79, 137, .46);
+}
+.portal-button.primary:hover { background: linear-gradient(135deg, #1a416f 0%, #315f99 100%); }
+.portal-input:focus,
+.portal-select:focus,
+.portal-textarea:focus { border-color: #4b7fbd; box-shadow: 0 0 0 3px rgba(75, 127, 189, .13); }
+.portal-table tbody tr:hover { background: #f5f8fc; }
+.portal-notify-item.is-unread { background: #edf4ff; }
+.portal-notify-item.is-unread .portal-notify-dot { background: #2c62aa; }
+.portal-chat-msg strong,
+.portal-reference-link,
+.portal-customer .portal-reference-link,
+.portal-customer .portal-download,
+.portal-customer .portal-eyebrow { color: #315f99; }
+.portal-customer .portal-upload-symbol { background: #edf4ff; color: #315f99; }
+
+/* Organization chart and team workspace brand accents */
+.portal-org-hero {
+  background: radial-gradient(circle at 88% 8%, rgba(255,255,255,.22), transparent 26%),
+    linear-gradient(118deg, #173b68 0%, #244f89 54%, #4479b8 100%);
+  box-shadow: 0 18px 38px rgba(23, 59, 104, .16);
+}
+.portal-org-hero h2,
+.portal-org-toolbar h3,
+.portal-org-person strong { color: #172b47; }
+.portal-org-hero-tags span { border-color: #dce8f7; color: #52677f; }
+.portal-org-hero-tags i,
+.portal-org-department-chip i { background: #4b7fbd; }
+.portal-org-view-switch { background: #edf4ff; }
+.portal-org-view-switch button { color: #65748b; }
+.portal-org-view-switch button.active { color: #244f89; }
+.portal-org-department-chip { background: #edf4ff; color: #315f99; }
+.portal-org-chart-view { background: radial-gradient(ellipse at 50% 0%, #f1f5fb 0%, #fff 66%); }
+.portal-org-person { border-color: #e1e8f1; border-top-color: #8db4e0 !important; box-shadow: 0 10px 24px rgba(23, 59, 104, .08); }
+.portal-org-person.portal-org-leader { border-top-color: #4b7fbd !important; background: linear-gradient(180deg, #f5f8fc 0%, #fff 70%); }
+.portal-org-avatar { background: #edf4ff; box-shadow: 0 0 0 4px #f5f8fc; }
+.portal-org-initials,
+.portal-org-person-role { color: #315f99; }
+.portal-org-tree-stem,
+.portal-org-tree-branch,
+.portal-org-report-level .portal-org-person:before { background: #b8cbe2 !important; }
+.portal-org-person-meta { border-top-color: #e6ebf2; }
+.portal-org-tree-recursive .portal-org-person.portal-org-leader { background: #244f89 !important; color: #fff; }
+.portal-organisation-reference-page .portal-org-chart-title h2 strong { color: #2c62aa; }
+.portal-organisation-reference-page .portal-org-avatar { box-shadow: 0 0 0 8px var(--org-node-color, #2c62aa) !important; }
+.portal-organisation-reference-page .portal-org-person.portal-org-leader { --org-node-color: #2c62aa; }
+.portal-organisation-reference-page .portal-org-person.portal-org-leader:after { background: #2c62aa; }
+.portal-organisation-reference-page .portal-org-person.portal-org-leader .portal-org-avatar { box-shadow: 0 0 0 5px #2c62aa !important; }
+.portal-org-tree-recursive .portal-org-person.portal-org-leader { background: #244f89 !important; }
+.portal-employee .portal-partner-metric.metric-0 { border-top-color: #4479b8; }
+.portal-lead-metric-page[aria-current="page"] { border-color: #2c62aa; background: #2c62aa; }
