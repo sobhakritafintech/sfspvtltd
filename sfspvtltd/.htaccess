@@ -1,3 +1,0 @@
-# This project is deployed as a Node.js application. GoDaddy's Node.js runtime
-# does not use Apache rewrite rules from this file. API routing is handled by server.js.
-# Keep secrets out of the public project directory and configure DB_* as host environment variables.

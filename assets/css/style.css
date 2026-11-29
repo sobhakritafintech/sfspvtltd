@@ -4505,3 +4505,71 @@ main > .section .section-head {
   .enquiry-form-layout > .enquiry-fraud-warning,
   .enquiry-form-layout > .enquiry-insurer-notice { grid-area: warning; margin: 0; }
 }
+
+/* Active enquiry stage: illuminate the copy as well as the icon, without a row or text box. */
+.next-step.is-active {
+  opacity: 1;
+}
+.next-step.is-active .next-step-copy strong,
+.next-step.is-active .next-step-copy > span {
+  color: #ffd08e;
+  opacity: 1;
+  text-shadow: 0 0 12px rgba(245, 162, 62, .16);
+  transition: color .25s ease, text-shadow .25s ease;
+}
+.next-step.is-flashing .next-step-copy strong {
+  animation: nextStepTextArrive .9s ease-out 1 both;
+}
+.next-step.is-flashing .next-step-copy > span {
+  animation: nextStepTextArrive .9s .06s ease-out 1 both;
+}
+.next-step.is-active .next-step-icon {
+  background: rgba(245, 162, 62, .30);
+  color: #ffd08e;
+  border-color: #ffb653;
+  box-shadow: 0 0 0 5px rgba(245, 162, 62, .17), 0 0 27px rgba(245, 162, 62, .42);
+}
+.next-step.is-flashing .next-step-icon {
+  animation: nextStepArrive .9s ease-out 1;
+}
+@keyframes nextStepTextArrive {
+  0% { color: #aebdca; text-shadow: 0 0 0 rgba(245, 162, 62, 0); }
+  38% { color: #ffe0b2; text-shadow: 0 0 17px rgba(245, 162, 62, .72), 0 0 30px rgba(245, 162, 62, .32); }
+  100% { color: #ffd08e; text-shadow: 0 0 12px rgba(245, 162, 62, .16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .next-step.is-flashing .next-step-copy strong,
+  .next-step.is-flashing .next-step-copy > span,
+  .next-step.is-flashing .next-step-icon { animation: none !important; }
+}
+
+
+/* Enquiry timeline connectors: draw only in the gaps between icon tiles. */
+.next-steps-track::before {
+  content: none !important;
+  display: none !important;
+}
+.next-step {
+  --next-step-icon-size: 48px;
+  --next-step-icon-center: 23px;
+}
+.next-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: var(--next-step-icon-center);
+  top: calc(8px + var(--next-step-icon-size));
+  bottom: -8px;
+  width: 2px;
+  background: linear-gradient(to bottom, #f5a23e 0%, rgba(245,162,62,.72) 58%, rgba(255,255,255,.24) 100%);
+  pointer-events: none;
+}
+.next-step-icon {
+  z-index: 1;
+}
+@media (max-width: 560px) {
+  .next-step {
+    --next-step-icon-size: 43px;
+    --next-step-icon-center: 20.5px;
+  }
+}
