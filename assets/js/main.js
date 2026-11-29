@@ -305,26 +305,88 @@
     var amortBody = $("[data-amort-body]", root.closest(".section") || document);
     var summary = $("[data-emi-summary]", root);
 
+    var math = window.SobhakritaEMI || null;
+    var summaryDefault = summary ? summary.textContent : "";
+    if (summary) summary.setAttribute("aria-live", "polite");
+
+    function fieldWrap(input) {
+      return input ? input.closest(".calc-field") : null;
+    }
+
+    function clearFieldErrors() {
+      [amountNum, rateNum, tenureNum].forEach(function (input) {
+        if (!input) return;
+        input.setAttribute("aria-invalid", "false");
+        var wrap = fieldWrap(input);
+        if (wrap) wrap.classList.remove("has-error");
+      });
+    }
+
+    function showFieldErrors(errors) {
+      clearFieldErrors();
+      var firstMessage = "";
+      var map = { principal: amountNum, annualRate: rateNum, years: tenureNum };
+      Object.keys(errors).forEach(function (key) {
+        var input = map[key];
+        if (!input) return;
+        input.setAttribute("aria-invalid", "true");
+        var wrap = fieldWrap(input);
+        if (wrap) wrap.classList.add("has-error");
+        if (!firstMessage) firstMessage = errors[key];
+      });
+      return firstMessage;
+    }
+
+    function formatMoney(value) {
+      if (!isFinite(value)) return "—";
+      return formatINR(value);
+    }
+
+    function clearOutputs(message) {
+      if (outEmi) outEmi.innerHTML = "— <small>/ month</small>";
+      if (outPrincipal) outPrincipal.textContent = "—";
+      if (outInterest) outInterest.textContent = "—";
+      if (outTotal) outTotal.textContent = "—";
+      if (summary) summary.textContent = message || "Enter a valid loan amount, rate and tenure to see your EMI.";
+      if (amortBody) amortBody.innerHTML = '<tr><td colspan="4">Enter valid values to generate the schedule.</td></tr>';
+      if (donutP && donutI) {
+        donutP.setAttribute("stroke-dasharray", "0 264");
+        donutI.setAttribute("stroke-dasharray", "264 264");
+        donutI.setAttribute("stroke-dashoffset", "0");
+      }
+    }
+
     // Sync a number input with a range input
     function pair(num, range, onChange) {
       if (!range) return;
+      function clampToRange(value) {
+        var min = parseFloat(range.min);
+        var max = parseFloat(range.max);
+        if (!isFinite(min)) min = -Infinity;
+        if (!isFinite(max)) max = Infinity;
+        return Math.min(Math.max(value, min), max);
+      }
       range.addEventListener("input", function () {
         num.value = range.value;
+        num.setAttribute("aria-invalid", "false");
+        var wrap = fieldWrap(num);
+        if (wrap) wrap.classList.remove("has-error");
         paint(range);
         onChange();
       });
       num.addEventListener("input", function () {
         var v = parseFloat(num.value);
         if (!isNaN(v)) {
-          range.value = v;
+          range.value = clampToRange(v);
           paint(range);
-          onChange();
         }
+        onChange();
       });
       num.addEventListener("blur", function () {
         var min = parseFloat(num.min), max = parseFloat(num.max);
         var v = parseFloat(num.value);
         if (isNaN(v)) v = parseFloat(range.value);
+        if (!isFinite(v)) v = min;
         v = Math.min(Math.max(v, min), max);
         num.value = v;
         range.value = v;
@@ -336,59 +398,87 @@
     function paint(range) {
       var min = parseFloat(range.min);
       var max = parseFloat(range.max);
-      var pct = ((parseFloat(range.value) - min) / (max - min)) * 100;
-      range.style.setProperty("--fill", pct + "%");
+      var value = parseFloat(range.value);
+      if (!isFinite(min) || !isFinite(max) || max === min) return;
+      var pct = ((value - min) / (max - min)) * 100;
+      range.style.setProperty("--fill", Math.max(0, Math.min(100, pct)) + "%");
     }
 
-    function compute() {
-      var P = Math.max(0, parseFloat(amountNum.value) || 0);
-      var annual = Math.max(0.1, parseFloat(rateNum.value) || 0);
-      var years = Math.max(0.5, parseFloat(tenureNum.value) || 1);
-      var n = Math.round(years * 12);
-      var r = annual / 1200;
-      var emi = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-      var total = emi * n;
-      var interest = total - P;
-
-      if (outEmi) outEmi.innerHTML = formatINR(emi) + " <small>/ month</small>";
-      if (outInterest) outInterest.textContent = formatINR(interest);
-      if (outTotal) outTotal.textContent = formatINR(total);
-      if (outPrincipal) outPrincipal.textContent = formatINR(P);
+    function render(loan) {
+      if (outEmi) outEmi.innerHTML = formatMoney(loan.emiRounded) + " <small>/ month</small>";
+      if (outInterest) outInterest.textContent = formatMoney(loan.interest);
+      if (outTotal) outTotal.textContent = formatMoney(loan.total);
+      if (outPrincipal) outPrincipal.textContent = formatMoney(loan.principal);
       if (summary) {
-        summary.textContent = "For a loan of " + formatINR(P) + " at " + annual + "% p.a. for " + years +
-          " year" + (years === 1 ? "" : "s") + ", your EMI is " + formatINR(emi) + ".";
+        summary.textContent = "For a loan of " + formatMoney(loan.principal) + " at " + loan.annualRate + "% p.a. for " +
+          loan.years + " year" + (loan.years === 1 ? "" : "s") + ", your EMI is " + formatMoney(loan.emiRounded) +
+          ". Amounts are rounded to the nearest rupee.";
       }
 
-      // Donut
       if (donutP && donutI) {
         var C = 2 * Math.PI * 42;
-        var pPct = total > 0 ? P / total : 1;
+        var pPct = loan.total > 0 ? loan.principal / loan.total : 1;
         donutP.setAttribute("stroke-dasharray", (pPct * C) + " " + C);
         donutI.setAttribute("stroke-dasharray", ((1 - pPct) * C) + " " + C);
         donutI.setAttribute("stroke-dashoffset", (-pPct * C).toFixed(2));
       }
+    }
 
-      // Amortisation (year-wise)
-      if (amortBody) {
-        amortBody.innerHTML = "";
-        var balance = P;
-        var rows = Math.min(Math.ceil(n / 12), 30);
-        for (var y = 1; y <= rows; y++) {
-          var yearInterest = 0, yearPrincipal = 0;
-          for (var m = 0; m < 12 && balance > 0.5; m++) {
-            var intPart = balance * r;
-            var prinPart = emi - intPart;
-            if (prinPart > balance) prinPart = balance;
-            yearInterest += intPart;
-            yearPrincipal += prinPart;
-            balance -= prinPart;
-          }
-          var tr = document.createElement("tr");
-          tr.innerHTML = "<td><b>Year " + y + "</b></td><td>" + formatINR(yearPrincipal) +
-            "</td><td>" + formatINR(yearInterest) + "</td><td>" + formatINR(Math.max(balance, 0)) + "</td>";
-          amortBody.appendChild(tr);
+    function renderAmortisation(loan) {
+      if (!amortBody) return;
+      amortBody.innerHTML = "";
+      var balance = loan.principal;
+      var r = loan.monthlyRate;
+      var rows = Math.min(Math.ceil(loan.months / 12), 50);
+      for (var y = 1; y <= rows && balance > 0.5; y++) {
+        var yearInterest = 0, yearPrincipal = 0;
+        for (var m = 0; m < 12 && balance > 0.5; m++) {
+          var intPart = r === 0 ? 0 : balance * r;
+          var prinPart = loan.emi - intPart;
+          if (prinPart > balance) prinPart = balance;
+          yearInterest += intPart;
+          yearPrincipal += prinPart;
+          balance -= prinPart;
         }
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td><b>Year " + y + "</b></td><td>" + formatMoney(yearPrincipal) +
+          "</td><td>" + formatMoney(yearInterest) + "</td><td>" + formatMoney(Math.max(balance, 0)) + "</td>";
+        amortBody.appendChild(tr);
       }
+      if (!amortBody.children.length) {
+        amortBody.innerHTML = '<tr><td colspan="4">No schedule is available for these values.</td></tr>';
+      }
+    }
+
+    function compute() {
+      if (!math) {
+        clearOutputs("The calculator could not load. Please refresh the page.");
+        return;
+      }
+      var parsed = math.validateInputs({
+        principal: amountNum.value,
+        annualRate: rateNum.value,
+        years: tenureNum.value
+      });
+      if (!parsed.ok) {
+        var message = showFieldErrors(parsed.errors);
+        clearOutputs(message);
+        return;
+      }
+      clearFieldErrors();
+      var loan;
+      try {
+        loan = math.computeLoan({
+          principal: parsed.principal,
+          annualRate: parsed.annualRate,
+          years: parsed.years
+        });
+      } catch (error) {
+        clearOutputs(error.message || "The loan inputs produced an invalid EMI.");
+        return;
+      }
+      render(loan);
+      renderAmortisation(loan);
     }
 
     pair(amountNum, amountRange, compute);

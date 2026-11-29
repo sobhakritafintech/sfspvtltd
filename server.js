@@ -1431,6 +1431,17 @@ const server = http.createServer((req, res) => {
   const suppliedId = String(req.headers["x-request-id"] || "");
   req.requestId = /^[a-zA-Z0-9._-]{8,100}$/.test(suppliedId) ? suppliedId : crypto.randomUUID();
   res.setHeader("X-Request-ID", req.requestId);
+  // Baseline security headers. The CSP deliberately omits script/style sources so the
+  // existing dependency-free inline scripts keep working; it still blocks plugin
+  // content, base-tag injection and cross-origin form posts.
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "geolocation=(), camera=(), payment=(), usb=(), microphone=(self)");
+  const cspBase = "object-src 'none'; base-uri 'self'; form-action 'self'";
+  res.setHeader("Content-Security-Policy", cspBase);
+  if (process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https") {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
   const requestStartedAt = Date.now();
   let requestPath = "/unknown";
   try { requestPath = new URL(req.url, "http://localhost").pathname; } catch (_) { /* handled below */ }
@@ -1463,6 +1474,12 @@ const server = http.createServer((req, res) => {
     logger.warn("http.request.invalid_url", { requestId: req.requestId, message: error.message });
     res.writeHead(400);
     return res.end("Bad Request");
+  }
+
+  if (url.pathname.startsWith("/portal/") || url.pathname.startsWith("/api/")) {
+    // Authenticated portal screens and APIs should never be framable.
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Content-Security-Policy", `${cspBase}; frame-ancestors 'none'`);
   }
 
   // Employee HR Document Library must be dispatched to node-api.js explicitly.
@@ -1581,21 +1598,25 @@ const server = http.createServer((req, res) => {
   if (pathname === "/terms-and-conditions") pathname = "/terms-conditions.html";
 
   // Never expose environment files, source code, database scripts, private runtime data,
-  // package metadata, Git metadata, or legacy PHP source through the Node static server.
-  const protectedPaths = [
-    "/private-storage/", "/node_modules/", "/tests/", "/database/",
-    "/data/", "/services/", "/integrations/"
-  ];
+  // package metadata, Git metadata, legacy PHP source, internal documentation or backup
+  // copies of the project through the Node static server. Directory checks are applied to
+  // every path segment so a nested copy (for example `/sfspvtltd/server.js`) is blocked too.
+  const protectedSegments = new Set([
+    "private-storage", "node_modules", "tests", "database", "data", "services",
+    "integrations", "sfspvtltd", "docs", "tools", "email-test", "review-output",
+    "spreadsheet-templates", "api"
+  ]);
   const protectedFiles = new Set([
     "/server.js", "/node-api.js", "/node-admin.js", "/config.js", "/logger.js",
-    "/sobhi-customer.js", "/package.json", "/package-lock.json",
+    "/sobhi-customer.js", "/package.json", "/package-lock.json", "/setup-admin.html",
     "/README.md", "/GODADDY-DEPLOYMENT.md", "/FIRST-ADMIN-SETUP.md",
     "/ROLLBACK-AND-RECOVERY.md", "/RELEASE-CLEANUP-REPORT.md"
   ]);
+  const pathSegments = pathname.split("/").filter(Boolean);
   if (
-    pathname.split("/").some((part) => part.startsWith(".")) ||
+    pathSegments.some((part) => part.startsWith(".")) ||
+    pathSegments.some((part) => protectedSegments.has(part.toLowerCase())) ||
     /\.(?:php|sql|md)$/i.test(pathname) ||
-    protectedPaths.some((prefix) => pathname.startsWith(prefix)) ||
     protectedFiles.has(pathname)
   ) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });

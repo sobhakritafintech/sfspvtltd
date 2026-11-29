@@ -126,7 +126,7 @@ module.exports = {
     },
     contacts: {
       phone: "+91 88866 33118 / +91 88866 33119",
-      whatsapp: "+91 88866 33118",
+      whatsapp: "+91 88866 33119",
       email: "services@sobhakrita.com",
       hrEmail: "hr@sobhakrita.com",
       address: "#20-90B/1, Naidu Buildings, Behind Dominos, Mittoor, Chittoor, Andhra Pradesh, 517001",

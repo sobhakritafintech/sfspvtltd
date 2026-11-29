@@ -209,6 +209,38 @@ function submitRecord(input) {
     return {ok:true,persisted:true,applicationNumber:appNumber || null,status:status,emailSent:emailSent,smsSent:smsSent};
   } finally { if (lockHeld) lock.releaseLock(); }
 }
+// Public status lookup for the Google Sheets fallback. Both the application
+// number and the registered mobile number must match, otherwise the caller
+// gets the same "not found" answer as an unknown reference. This prevents the
+// endpoint from being used to enumerate application numbers.
+function lookupStatus(input) {
+  const applicationNumber = clean(input && input.applicationNumber, 32).toUpperCase();
+  const phone = phoneDigits(input && input.phone);
+  if (!/^(SFSL|SFSI)\d{8,}$/.test(applicationNumber)) return {ok:true,found:false};
+  if (phone.length < 10 || phone.length > 15) return {ok:true,found:false};
+  const tab = applicationNumber.indexOf("SFSL") === 0 ? "Loan Applications" : "Insurance Applications";
+  const headers = SCHEMAS[tab];
+  const appColumn = headers.indexOf("Application Number") + 1;
+  const phoneColumn = headers.indexOf("Mobile Number") + 1;
+  const statusColumn = headers.indexOf("Status") + 1;
+  const updatedColumn = headers.indexOf("Last Updated") + 1;
+  if (appColumn < 1 || phoneColumn < 1 || statusColumn < 1) return {ok:true,found:false};
+  const sheet = getSheet(tab);
+  if (sheet.getLastRow() < 2) return {ok:true,found:false};
+  const match = sheet.getRange(2,appColumn,sheet.getLastRow()-1,1).createTextFinder(applicationNumber).matchEntireCell(true).findNext();
+  if (!match) return {ok:true,found:false};
+  const row = sheet.getRange(match.getRow(),1,1,headers.length).getValues()[0];
+  if (phoneDigits(row[phoneColumn-1]) !== phone) return {ok:true,found:false};
+  const result = {
+    ok:true,
+    found:true,
+    applicationNumber:applicationNumber,
+    status:String(row[statusColumn-1] || DEFAULT_STATUS)
+  };
+  if (updatedColumn > 0 && row[updatedColumn-1]) result.updatedAt = String(row[updatedColumn-1]);
+  return result;
+}
+
 function sendAppsScriptNotifications(data) {
   const recipient = data.formType === "careers" ? "hr@sobhakrita.com" : "services@sobhakrita.com";
   const subjectPrefix = data.tab === "Loan Applications" ? "Loan application" :
