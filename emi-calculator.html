@@ -183,7 +183,17 @@
             <a role="menuitem" href="insurance-services.html"><strong>View all insurance services</strong></a>
           </div>
         </li>
-        <li><a class="nav-link" data-nav="emi" href="emi-calculator.html">EMI Calculator</a></li>
+        <li class="has-menu">
+          <button class="nav-link" type="button" data-nav="tools" aria-expanded="false" aria-haspopup="true">
+            Check &amp; Calculate
+            <svg class="chev" width="14" height="14" aria-hidden="true"><use href="#i-chev"/></svg>
+          </button>
+          <div class="dropdown" role="menu" aria-label="Check and calculate tools">
+            <span class="dropdown-head">Check &amp; Calculate</span>
+            <a role="menuitem" href="eligibility-check.html">Check Loan Eligibility</a>
+            <a role="menuitem" href="emi-calculator.html">EMI Calculator</a>
+          </div>
+        </li>
         <li><a class="nav-link" data-nav="careers" href="careers.html">Careers</a></li>
         <li><a class="nav-link" data-nav="contact" href="contact.html">Contact</a></li>
       </ul>
@@ -196,7 +206,7 @@
       </a>
       <div class="has-menu apply-menu">
         <button class="btn btn-primary btn-sm btn-desktop apply-trigger" type="button" aria-haspopup="true" aria-expanded="false" data-apply-menu>
-          Enquiry <svg width="15" height="15" aria-hidden="true"><use href="#i-chev"/></svg>
+          Start Enquiry <span aria-hidden="true">→</span>
         </button>
         <div class="dropdown apply-dropdown" role="menu" aria-label="Start an enquiry">
           <a role="menuitem" href="enquiry.html">Loan</a>
@@ -279,7 +289,16 @@
           </ul>
         </li>
         <li><a href="loans.html">Loan Services Overview</a></li>
-        <li><a href="emi-calculator.html">EMI Calculator</a></li>
+        <li>
+          <button type="button" data-drawer-sub aria-controls="drawerTools" aria-expanded="false">
+            Check &amp; Calculate
+            <svg class="chev" width="16" height="16" aria-hidden="true"><use href="#i-chev"/></svg>
+          </button>
+          <ul class="drawer-sub" id="drawerTools">
+            <li><a href="eligibility-check.html">Check Loan Eligibility</a></li>
+            <li><a href="emi-calculator.html">EMI Calculator</a></li>
+          </ul>
+        </li>
         <li><a href="careers.html">Careers</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>

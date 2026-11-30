@@ -4573,3 +4573,10 @@ main > .section .section-head {
     --next-step-icon-center: 20.5px;
   }
 }
+
+
+/* Customer-first indicative eligibility entry point */
+.about-promise{margin-top:18px;color:var(--navy,#0c1f33);font-size:1.02rem;line-height:1.65}
+.eligibility-promo{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:28px 0 0;padding:24px 28px;border:1px solid rgba(12,31,51,.12);border-radius:16px;background:linear-gradient(110deg,#f8f5ee,#fff);box-shadow:var(--shadow-sm)}
+.eligibility-promo h3{margin:5px 0 6px;font-size:1.15rem}.eligibility-promo p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55;max-width:620px}
+@media(max-width:640px){.eligibility-promo{align-items:flex-start;flex-direction:column;padding:20px}.eligibility-promo .btn{width:100%;justify-content:center}}
