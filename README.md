@@ -12,9 +12,8 @@ This is the Node.js application package for GoDaddy Node.js Hosting / AI App Hos
 - `sobhi-customer.js`, `data/` — customer assistant content and logic.
 - `services/notification-service.js` — email delivery and notification outbox.
 - `portal/` — customer, employee and administrator portal pages.
-- `GODADDY_FULL_INSTALL_WITH_BLOB.sql` — consolidated fresh-install SQL: the previous full dump plus the encrypted BLOB table. Import only into a new, empty database.
-- `DATABASE_BLOB_MIGRATION.sql` — one-time non-destructive BLOB schema upgrade for a database already created from the MD-only RESET SQL.
-- `GODADDY_SQL_IMPORT_README.txt` — explains which SQL file matches each database state.
+- `godaddy_complete.sql` — the single consolidated fresh-install SQL for GoDaddy: 64 InnoDB tables, 64 primary keys, 106 foreign-key constraints, attendance and encrypted BLOB storage. Import only into a new, empty database.
+- `GODADDY_SQL_IMPORT_README.txt` — import and compatibility instructions.
 
 ## Document storage
 
@@ -30,12 +29,12 @@ The active document encryption key is `DOCUMENT_STORAGE_ENCRYPTION_KEY` when con
 
 ## Database import
 
-Choose one path: (1) for a new, empty database, import `GODADDY_FULL_INSTALL_WITH_BLOB.sql`, which combines the previous full dump with the BLOB table; (2) for a database already created from the MD-only RESET SQL, import `DATABASE_BLOB_MIGRATION.sql` once. These files are alternatives, not consecutive steps. Never import the full-install SQL over a populated database and do not re-import the destructive RESET SQL. Read `GODADDY_SQL_IMPORT_README.txt` first.
+Import only `godaddy_complete.sql` into a new, empty dedicated database. It is a destructive clean-install/reset file and must never be run over an existing populated database. For an existing deployment, a separate reviewed migration is required. Read `GODADDY_SQL_IMPORT_README.txt` first.
 
 ## Deployment
 
 1. Back up the current database.
-2. Choose the correct SQL import path described above; do not run both SQL files.
+2. Import `godaddy_complete.sql` only into a new, empty database; do not run it over live tables.
 3. Upload this ZIP with `package.json` at the ZIP root.
 4. Use Node.js 22 and the `node server.js` start command.
 5. Configure secrets in GoDaddy; do not upload `.env`.
